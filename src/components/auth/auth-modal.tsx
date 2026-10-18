@@ -19,13 +19,17 @@ interface AuthModalProps {
     onOpenChange: (open: boolean) => void;
     defaultTab?: 'login' | 'register';
     onLoginSuccess?: () => void;
+    contentClassName?: string;
+    overlayClassName?: string;
 }
 
 export function AuthModal({
     open,
     onOpenChange,
     defaultTab = 'login',
-    onLoginSuccess
+    onLoginSuccess,
+    contentClassName,
+    overlayClassName,
 }: AuthModalProps) {
     const { login, register, state: { isLoading, error }, dispatch } = useAuth();
     const [activeTab, setActiveTab] = React.useState<'login' | 'register'>(defaultTab);
@@ -143,7 +147,7 @@ export function AuthModal({
                 onOpenChange(newOpen);
             }}
         >
-            <DialogContent className="auth-modal-container sm:max-w-[425px] px-6 pb-4">
+            <DialogContent className={`auth-modal-container sm:max-w-[425px] px-6 pb-4 ${contentClassName ?? ''}`} overlayClassName={overlayClassName}>
                 <DialogHeader>
                     <DialogTitle>{dialogTitle}</DialogTitle>
                     <DialogDescription>{dialogDescription}</DialogDescription>

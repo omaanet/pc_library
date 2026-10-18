@@ -30,9 +30,12 @@ interface PageReaderProps {
     bookId: string;
     user: User | null;
     initialPage?: number;
+    /** 'kids' swaps the controls skin and forces single-page view; reading logic is shared. */
+    variant?: 'general' | 'kids';
 }
 
-export default function PageReader({ book, bookId, user, initialPage = 1 }: PageReaderProps) {
+export default function PageReader({ book, bookId, user, initialPage = 1, variant = 'general' }: PageReaderProps) {
+    const isKids = variant === 'kids';
     const trackReaderImage = useReaderOpenTracking(bookId);
     const source = 'PageReader';
     const logger = useLogger(source);
@@ -40,7 +43,8 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
     const allowAnonymousBookmarks = !requireAuthenticationForBookAccess;
     
     // Get reader preferences from Zustand store
-    const readerPrefs = useReaderPreferences();
+    const storedReaderPrefs = useReaderPreferences();
+    const readerPrefs = isKids ? { ...storedReaderPrefs, viewMode: 'single' as const } : storedReaderPrefs;
     const setViewMode = useSetViewMode();
     const setZoomLevel = useSetZoomLevel();
     const {
@@ -873,6 +877,10 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
         direction: 'first' | 'prev' | 'next' | 'last',
         totalPages: number
     ): string => {
+        if (isKids) {
+            const hidden = (direction === 'prev' && currentPage <= 1) || (direction === 'next' && currentPage >= totalPages);
+            return `kids-reader-nav touch-manipulation pointer-events-auto ${hidden ? 'invisible' : ''}`;
+        }
         // Increased touch target size and better visibility
         const baseClasses = 'w-[30px] h-[45px] sm:w-[45px] sm:h-[45px] rounded-full flex justify-center items-center shadow-lg transition-transform pointer-events-auto';
 
@@ -906,7 +914,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
     }, [bookId, user?.id, user?.email, book.title, currentPage]);
 
     return (
-        <div className="relative h-full w-full">
+        <div className={`relative h-full w-full ${isKids ? 'kids-reader' : ''}`}>
             {/* <div
                 id="debug"
                 style={{
@@ -928,14 +936,14 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
 
             {/* Sidebar Overlay */}
             {/* && window.innerWidth <= 768 */}
-            <div
+            {!isKids && <div
                 ref={sidebarOverlayRef}
                 className={`fixed top-0 left-0 w-full h-full bg-neutral-500/50 z-[9] ${!isSidebarCollapsed ? 'block' : 'hidden'}`}
                 onClick={toggleSidebar}
-            ></div>
+            ></div>}
 
             {/* Sidebar */}
-            <div
+            {!isKids && <div
                 ref={sidebarRef}
                 className="fixed top-0 right-0 w-[250px] h-full bg-white z-[10] flex flex-col pt-20 pb-6 px-6 transition-transform duration-300 ease-in-out shadow-md"
                 style={getSidebarStyle()}
@@ -1029,10 +1037,10 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                         {Math.round((readerPrefs.zoomLevel || 1.0) * 100)}%
                     </div>
                 </div>
-            </div>
+            </div>}
 
             {/* Main content with image viewer - this div takes full screen height */}
-            <div className="h-screen w-full flex flex-col relative bg-gray-600 text-gray-800">
+            <div className={`h-screen w-full flex flex-col relative text-gray-800 ${isKids ? 'kids-reader-stage' : 'bg-gray-600'}`}>
                 {/* Main Content Area - Centered both horizontally and vertically */}
                 <div
                     ref={viewerContainerRef}
@@ -1073,7 +1081,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                                     <img
                                         src={imagesLoaded[pageNum] || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1.4"%3E%3C/svg%3E'}
                                         alt={`Pagina ${pageNum}`}
-                                        className="max-h-full max-w-full object-contain shadow-md bg-white pointer-events-none select-none"
+                                        className={`max-h-full max-w-full object-contain bg-white pointer-events-none select-none ${isKids ? 'kids-reader-page' : 'shadow-md'}`}
                                         draggable="false"
                                         data-page={pageNum}
                                         loading="eager"
@@ -1104,7 +1112,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                 {/* Navigation Buttons are now placed outside the viewer container for better touch handling */}
                 <div className="fixed inset-0 pointer-events-none z-[25]">
                     <div className="absolute left-1 sm:left-4 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-                        <button
+                        {!isKids && <button
                             className={`${getButtonClassName(currentPage, 'first', totalPages)} touch-manipulation`}
                             onClick={goToFirstPage}
                             onTouchEnd={goToFirstPage}
@@ -1112,7 +1120,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                             title="Prima pagina"
                         >
                             <ChevronsLeft className="w-6 h-6 sm:w-7 sm:h-7 text-gray-100 hover:text-white" />
-                        </button>
+                        </button>}
                         <button
                             className={`${getButtonClassName(currentPage, 'prev', totalPages)} touch-manipulation`}
                             onClick={goToPrevPage}
@@ -1133,7 +1141,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                         >
                             <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 text-gray-100 hover:text-white" />
                         </button>
-                        <button
+                        {!isKids && <button
                             className={`${getButtonClassName(currentPage, 'last', totalPages)} touch-manipulation`}
                             onClick={goToLastPage}
                             onTouchEnd={goToLastPage}
@@ -1141,14 +1149,14 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                             title="Ultima pagina"
                         >
                             <ChevronsRight className="w-6 h-6 sm:w-7 sm:h-7 text-gray-100 hover:text-white" />
-                        </button>
+                        </button>}
                     </div>
                 </div>
 
                 {(user?.id || allowAnonymousBookmarks) && (
                     <div className="fixed top-4 right-16 z-[25] pointer-events-none">
                         <button
-                            className="p-2 bg-black/40 hover:bg-black/60 rounded-full pointer-events-auto touch-manipulation transition-colors backdrop-blur-sm disabled:cursor-not-allowed disabled:opacity-60"
+                            className={`p-2 rounded-full pointer-events-auto touch-manipulation transition-colors backdrop-blur-sm disabled:cursor-not-allowed disabled:opacity-60 ${isKids ? 'kids-reader-chip' : 'bg-black/40 hover:bg-black/60'}`}
                             onClick={toggleReaderBookmark}
                             disabled={isSavingReaderBookmark || !bookmarksCanWrite}
                             aria-label={isCurrentPageBookmarked ? "Rimuovi segnalibro" : "Salva segnalibro"}
@@ -1165,7 +1173,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
 
                 <div className="fixed top-4 right-5 z-[25] pointer-events-none">
                     <button
-                        className="p-2 bg-black/40 hover:bg-black/60 rounded-full pointer-events-auto touch-manipulation transition-colors backdrop-blur-sm"
+                        className={`p-2 rounded-full pointer-events-auto touch-manipulation transition-colors backdrop-blur-sm ${isKids ? 'kids-reader-chip' : 'bg-black/40 hover:bg-black/60'}`}
                         onClick={toggleFullscreen}
                         onTouchEnd={toggleFullscreen}
                         aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
@@ -1181,7 +1189,7 @@ export default function PageReader({ book, bookId, user, initialPage = 1 }: Page
                 {/* Page Info */}
                 <button
                     type="button"
-                    className="fixed bottom-3 left-1/2 z-[15] -translate-x-1/2 rounded-full bg-gray-300/80 px-4 py-1 text-xs text-gray-900 shadow-sm transition-colors pointer-events-auto select-none hover:bg-gray-200/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-600 sm:px-5 sm:py-1 sm:text-sm"
+                    className={`fixed bottom-3 left-1/2 z-[15] -translate-x-1/2 rounded-full ${isKids ? 'kids-reader-chip px-5 py-2 text-sm' : 'bg-gray-300/80 px-4 py-1 text-xs text-gray-900 shadow-sm transition-colors pointer-events-auto select-none hover:bg-gray-200/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-600 sm:px-5 sm:py-1 sm:text-sm'} pointer-events-auto select-none`}
                     onClick={openPageJumpDialog}
                     aria-label="Vai a una pagina specifica"
                     title="Vai a pagina"

@@ -195,7 +195,7 @@ Important behavior:
 - `users` and all `statistics/*` endpoints are admin-only
 - `download-book/[book_id]` requires an authenticated session and logs successful and failed downloads to `system_logs`
 - `request-book/[book_id]` sends an email to `SITE_CONFIG.CONTACT_EMAIL`
-- `user/preferences` is currently stubbed and returns merged in-memory defaults rather than writing to the database
+- `user/preferences` reads/writes `user_preferences`; PATCH validates fields and uses CSRF protection
 
 ## Middleware and Security
 
@@ -270,6 +270,12 @@ Notes:
 
 ## Common Gotchas
 
+- The children library lives at `/bambini` and `/bambini/read-book/[id]` (`src/components/kids/`).
+  Library membership uses only `books.genres`: general = `Racconti`, kids = `Racconti per bambini`;
+  dual-genre books appear in both. Filter in SQL via the `genre` option/`?genre=` param.
+- User preferences are database-backed through `user_preferences` and
+  `UserPreferencesProvider`, with separate anonymous storage.
+
 - The Vercel statistics tab uses `/api/admin/analytics` and `/api/admin/analytics/check`.
   Reads require admin; check and CSRF-protected `/api/admin/analytics/refresh` require
   superadmin. All require managed statistics access. Shared ten-minute Neon caching
@@ -291,7 +297,7 @@ Notes:
 
 - Use `Get-Content -LiteralPath ...` in PowerShell for files under `[param]` route folders.
 - Do not reintroduce the old activate-email flow unless the code is being intentionally redesigned.
-- `src/app/api/user/preferences/route.ts` is a placeholder implementation, so DB-backed preference changes need new persistence work.
+- User preference persistence requires `scripts/migrations/20260623_add_user_preferences.sql`.
 - `src/app/add-book/page.tsx` and parts of the admin UI still contain English copy; keep changes localized.
 - The statistics endpoints depend on `system_logs` and on `SITE_CONFIG.AVOID_LOCAL_ADDRESS_POLLUTION`.
 - The proxy matcher excludes `_next/static`, `_next/image`, and `favicon.ico`, but otherwise runs broadly.

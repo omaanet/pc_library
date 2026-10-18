@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { CornerUpLeft } from 'lucide-react'; // Removed unused ArrowLeft import
 
-export function BackButton() {
+export function BackButton({ variant = 'general' }: { variant?: 'general' | 'kids' }) {
     const router = useRouter();
 
     const [supportsVibration, setSupportsVibration] = useState(false);
@@ -27,11 +27,15 @@ export function BackButton() {
                 console.error('Vibration failed:', error);
             }
         }
-        router.push('/');
+        router.push(variant === 'kids' ? '/bambini' : '/');
     };
 
     return (
-        <button onClick={handleBackClick} className="fixed top-4 left-4 z-20 text-[#8dec6f] hover:text-[#70bc58] transition-colors">
+        <button
+            onClick={handleBackClick}
+            className={variant === 'kids' ? 'kids-reader-chip kids-reader-back' : 'fixed top-4 left-4 z-20 text-[#8dec6f] hover:text-[#70bc58] transition-colors'}
+            aria-label={variant === 'kids' ? 'Torna alla biblioteca di Corneli' : 'Torna alla biblioteca'}
+        >
             <CornerUpLeft className="h-10 w-10" />
         </button>
     );

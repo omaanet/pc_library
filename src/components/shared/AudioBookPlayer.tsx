@@ -15,6 +15,7 @@ export interface AudioBookPlayerProps {
     autoPlay?: boolean;
     isActive?: boolean;
     playerKey?: string; // Optional: for React keying if needed
+    variant?: 'general' | 'kids';
 }
 
 interface ResumeTarget {
@@ -23,7 +24,7 @@ interface ResumeTarget {
     initialTime: number;
 }
 
-const AudioBookPlayer = ({ book, autoPlay = false, isActive = true }: AudioBookPlayerProps) => {
+const AudioBookPlayer = ({ book, autoPlay = false, isActive = true, variant = 'general' }: AudioBookPlayerProps) => {
     const [audiobook, setAudiobook] = useState<AudioBook | null>(null);
     const [audiobookBookId, setAudiobookBookId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -387,7 +388,7 @@ const AudioBookPlayer = ({ book, autoPlay = false, isActive = true }: AudioBookP
     if (!activeAudiobook || !activeAudiobook.media_id || !playerKey || !activeResumeTarget) return null;
 
     return (
-        <div className="w-full text-center py-3 px-5 rounded-md mt-2 mb-0 mx-auto bg-muted/40">
+        <div className={variant === 'kids' ? 'w-full' : 'w-full text-center py-3 px-5 rounded-md mt-2 mb-0 mx-auto bg-muted/40'}>
             <HTML5Player
                 key={activeResumeTarget.key}
                 tracks={tracks}
@@ -402,6 +403,7 @@ const AudioBookPlayer = ({ book, autoPlay = false, isActive = true }: AudioBookP
                 isBookmarkSaving={isSavingAudioBookmark}
                 showBookmarkControl={Boolean(authState.user?.id || allowAnonymousBookmarks)}
                 isBookmarkDisabled={!bookmarksCanWrite || !isActive}
+                variant={variant}
             />
         </div>
     );

@@ -161,12 +161,18 @@ export async function getAllBooksOptimized(options: BookQueryOptions = {}): Prom
         page = SITE_CONFIG.PAGINATION.DEFAULT_PAGE,
         perPage = SITE_CONFIG.PAGINATION.DEFAULT_PER_PAGE,
         displayPreviews = 0,
-        isVisible = 1
+        isVisible = 1,
+        genre,
     } = options;
 
     // Start building the query parts
     const whereConditions: string[] = [];
     const params: (string | number | boolean)[] = [];
+
+    if (genre) {
+        whereConditions.push(`$${params.length + 1} = ANY(genres)`);
+        params.push(genre);
+    }
 
     // Handle visibility filter (using index on is_visible)
     if (isVisible !== undefined && isVisible !== -1) {

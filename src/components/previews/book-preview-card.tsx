@@ -118,7 +118,7 @@ export function BookPreviewDialogContent({ preview }: { preview: PublicBookPrevi
         if (!element) player.current?.pause();
         player.current = element;
     }, []);
-    return <DialogContent className="max-w-5xl outline-none" overlayClassName="bg-black/50 backdrop-blur-[2px] dark:bg-black/65" aria-describedby={undefined}
+    return <DialogContent className={'max-w-5xl outline-none'} overlayClassName="bg-black/50 backdrop-blur-[2px] dark:bg-black/65" aria-describedby={undefined}
         onOpenAutoFocus={event => {
             // Start at the title instead of outlining the reader or close button.
             event.preventDefault();
@@ -159,7 +159,7 @@ export function BookPreviewCard({ preview }: { preview: PublicBookPreview }) {
                 <div className="min-w-0 max-w-full space-y-2" style={{ width: DEFAULT_COVER_SIZES.list.width }}>
                     {preview.coverUrl && <Cover url={preview.coverUrl} title={preview.title} compact />}
                     {/* Stretch the single trigger across the card, keeping video controls above it. */}
-                    <h3 className="break-words text-sm font-semibold" title={preview.title}>{hasContent ? <DialogTrigger asChild><button type="button" aria-label={`Apri anteprima di ${preview.title}`} className="w-full no-underline outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2"><span className="line-clamp-2">{preview.title}</span></button></DialogTrigger> : <span className="line-clamp-2">{preview.title}</span>}</h3>
+                    <h3 className="min-h-10 break-words text-sm font-semibold leading-5" title={preview.title}>{hasContent ? <DialogTrigger asChild><button type="button" aria-label={`Apri anteprima di ${preview.title}`} className="w-full no-underline outline-none after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2"><span className="line-clamp-2">{preview.title}</span></button></DialogTrigger> : <span className="line-clamp-2">{preview.title}</span>}</h3>
                     {preview.expectedPublicationDate && <p className="text-sm text-muted-foreground">{publicationAnnouncement(preview.expectedPublicationDate)}</p>}
                 </div>
                 {preview.video && <div className="relative z-10 max-w-full min-w-0" style={{ width: DEFAULT_COVER_SIZES.video.width }}><MuxPlayer ref={player} style={{ width: '100%', height: DEFAULT_COVER_SIZES.video.height }} playbackId={preview.video.playbackId} preload="none" metadata={{ video_title: preview.video.title, viewer_user_id: preview.video.viewerUid || undefined }} /></div>}

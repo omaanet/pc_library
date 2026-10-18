@@ -1,15 +1,16 @@
 'use client';
+import type { BookGenre } from '@/lib/book-genres';
 
 import { usePreviewBooks } from '@/hooks/use-preview-books';
 import { ArrowUp, RefreshCw } from 'lucide-react';
 import { BookPreviewCard } from '@/components/previews/book-preview-card';
 import { Button } from '@/components/ui/button';
 
-export function PreviewsCollection() {
-    const { previews, loading, error, retry } = usePreviewBooks();
+export function PreviewsCollection({ genre }: { genre?: BookGenre }) {
+    const { previews, loading, error, retry } = usePreviewBooks(genre);
 
     return (
-        <div id="previews-collection" tabIndex={-1} className="scroll-mt-20 rounded-xl border bg-card p-6 outline-none">
+        <div id="previews-collection" tabIndex={-1} className={`scroll-mt-20 rounded-xl border bg-card p-6 outline-none`}>
             <div className="flex flex-row items-center justify-center mb-2">
                 {/* <BookIcon className="h-8 w-8 -mt-1 mx-2" /> */}
                 <svg width="48" height="48" viewBox="0 0 25.95 24" fill="none" stroke="currentColor" className="h-11 w-11 -mt-1 mx-2 float-anim">

@@ -17,6 +17,8 @@
  * ```
  */
 export interface BookQueryOptions {
+    /** Optional genre filter, applied to rows and count before pagination. */
+    genre?: import('@/lib/book-genres').BookGenre;
     /** Search term to filter books by title or content */
     search?: string;
     /** Filter by audio availability */

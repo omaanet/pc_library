@@ -1,6 +1,5 @@
 // src/app/layout.tsx
 import type { Viewport } from 'next';
-import { Analytics } from '@vercel/analytics/next';
 import { Providers } from '@/providers/providers';
 import { Toaster } from '@/components/ui/toaster';
 import { baseFont, displayFont, readingFont } from '@/config/fonts';
@@ -8,6 +7,7 @@ import { metadata } from '@/config/metadata';
 import { getCurrentSessionUser } from '@/lib/auth-utils';
 import { APP_CONTENT_SECURITY_POLICY } from '@/lib/security/csp';
 import { getBookAccessSettings } from '@/lib/db/queries/book-access-settings';
+import { DEFAULT_BOOK_ACCESS_SETTINGS } from '@/config/book-access';
 import '@/styles/globals.css';
 
 export { metadata };
@@ -28,7 +28,7 @@ export default async function RootLayout({
 }) {
     const [initialUser, initialBookAccessSettings] = await Promise.all([
         getCurrentSessionUser(),
-        getBookAccessSettings(),
+        getBookAccessSettings().catch(() => DEFAULT_BOOK_ACCESS_SETTINGS),
     ]);
 
     return (
@@ -54,7 +54,6 @@ export default async function RootLayout({
                     </div>
                     <Toaster />
                 </Providers>
-                <Analytics />
             </body>
         </html>
     );

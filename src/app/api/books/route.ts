@@ -9,7 +9,7 @@ import { requireManagedPageAccess } from '@/lib/admin-auth';
 import { withCSRFProtection } from '@/lib/csrf-middleware';
 import { normalizeBookVisibility } from '@/lib/book-visibility';
 import { isBookSortPreset, resolveBookSortPreset } from '@/lib/book-sort';
-import { bookGenresSchema, getBookGenres } from '@/lib/book-genres';
+import { BOOK_GENRES, bookGenresSchema, getBookGenres, type BookGenre } from '@/lib/book-genres';
 
 type NormalizedAudiobookPayload = {
     mediaId?: string | null;
@@ -124,6 +124,11 @@ function normalizeAudiobookPayload(payload: unknown): NormalizedAudiobookPayload
 export async function GET(request: NextRequest) {
     try {
         const url = new URL(request.url);
+        const genreParam = url.searchParams.get('genre');
+        if (genreParam !== null && !BOOK_GENRES.includes(genreParam as BookGenre)) {
+            throw new ApiError(400, 'Genere non valido');
+        }
+        const genre = (genreParam ?? undefined) as BookGenre | undefined;
 
         // Parse parameters with defaults
         const page = parseInt(url.searchParams.get('page') ?? String(SITE_CONFIG.PAGINATION.DEFAULT_PAGE));
@@ -151,7 +156,7 @@ export async function GET(request: NextRequest) {
         const isVisible: number | null = isVisibleParam ?
             parseInt(isVisibleParam) : 1;
 
-        if (isVisible === -1) {
+        if (isVisible !== 1) {
             await requireManagedPageAccess('books');
         }
 
@@ -164,6 +169,7 @@ export async function GET(request: NextRequest) {
 
         // Prepare query options for the optimized function
         const queryOptions: BookQueryOptions = {
+            genre,
             search,
             hasAudio,
             sortBy: sortPreset

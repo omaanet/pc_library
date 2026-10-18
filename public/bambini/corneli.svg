@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" role="img" aria-label="Corneli Giramondo">
+  <!-- placeholder illustration: replace with the final artwork -->
+  <ellipse cx="100" cy="250" rx="52" ry="6" fill="#2f4a3a" opacity=".18"/>
+  <path d="M150 70 L162 235" stroke="#8a5a34" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="150" cy="68" r="7" fill="#f2c14e"/>
+  <rect x="58" y="108" width="84" height="104" rx="38" fill="#e7855f"/>
+  <rect x="44" y="126" width="30" height="62" rx="15" fill="#f2c14e"/>
+  <path d="M68 118 Q100 140 132 118 L132 132 Q100 154 68 132 Z" fill="#f6e7a6"/>
+  <rect x="72" y="205" width="22" height="34" rx="11" fill="#3f6b57"/>
+  <rect x="106" y="205" width="22" height="34" rx="11" fill="#3f6b57"/>
+  <ellipse cx="83" cy="240" rx="16" ry="8" fill="#7a4b2a"/>
+  <ellipse cx="117" cy="240" rx="16" ry="8" fill="#7a4b2a"/>
+  <path d="M132 150 Q154 160 152 118" stroke="#e7855f" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <circle cx="100" cy="86" r="38" fill="#f9d4b4"/>
+  <circle cx="86" cy="90" r="4.5" fill="#2b3a4a"/>
+  <circle cx="114" cy="90" r="4.5" fill="#2b3a4a"/>
+  <circle cx="78" cy="102" r="6" fill="#f3a38a" opacity=".6"/>
+  <circle cx="122" cy="102" r="6" fill="#f3a38a" opacity=".6"/>
+  <path d="M88 105 Q100 116 112 105" stroke="#2b3a4a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <ellipse cx="100" cy="62" rx="62" ry="12" fill="#6fa58a"/>
+  <path d="M60 62 Q64 20 100 18 Q136 20 140 62 Z" fill="#7fb59a"/>
+  <path d="M60 58 Q100 70 140 58 L140 64 Q100 76 60 64 Z" fill="#f2c14e"/>
+  <path d="M128 30 Q160 4 168 36 Q150 30 128 30 Z" fill="#e7855f"/>
+</svg>

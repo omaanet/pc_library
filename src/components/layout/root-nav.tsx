@@ -36,9 +36,11 @@ function ManagedPageMenuIcon({ page }: { page: ManagedPageConfig }) {
 export function RootNav({
     onAuthClick,
     isAuthenticated = false,
+    profileOnly = false,
 }: {
     onAuthClick: () => void;
     isAuthenticated?: boolean;
+    profileOnly?: boolean;
 }) {
     const { logout, refreshSession, state } = useAuth();
     const pathname = usePathname();
@@ -63,10 +65,10 @@ export function RootNav({
     }, [isAuthenticated, state.user?.userLevel]);
 
     return (
-        <header className="header-fading-border sticky top-0 z-50 w-full bg-background/95 px-4 text-center backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <header className={profileOnly ? 'kids-profile-nav' : 'header-fading-border sticky top-0 z-50 w-full bg-background/95 px-4 text-center backdrop-blur supports-[backdrop-filter]:bg-background/60'}>
             <div className="container-fluid relative flex h-16 items-center justify-between mx-auto">
                 {/* Logo and Brand */}
-                <Link href="/" className="flex items-center">
+                {!profileOnly && <Link href="/" className="flex items-center">
                     {/* <Library className="h-6 w-6" /> */}
                     <svg width="55" height="65" viewBox="0 0 80 110" fill="none" stroke="currentColor" className="mt-3 w-11 sm:w-[55px]">
                         <g transform="translate(-20.5 -5.5)" strokeWidth="4" shapeRendering="geometricPrecision" vectorEffect="non-scaling-stroke">
@@ -79,9 +81,9 @@ export function RootNav({
                             </path>
                         </g>
                     </svg>
-                </Link>
+                </Link>}
 
-                <nav aria-label="Navigazione principale" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                {!profileOnly && <nav aria-label="Navigazione principale" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                     <Link
                         href="/chi-siamo"
                         aria-current={pathname === '/chi-siamo' ? 'page' : undefined}
@@ -93,7 +95,7 @@ export function RootNav({
                         <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300 max-[400px]:h-3 max-[400px]:w-3" aria-hidden="true" />
                         <span>Chi siamo</span>
                     </Link>
-                </nav>
+                </nav>}
 
                 {/* Desktop Navigation */}
                 {/* <nav className="hidden md:flex items-center space-x-6">
@@ -112,7 +114,7 @@ export function RootNav({
 
                 {/* Actions */}
                 <div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
-                    <div className="inline-flex items-center text-xs text-muted-foreground sm:text-sm">
+                    {!profileOnly && <div className="inline-flex items-center text-xs text-muted-foreground sm:text-sm">
                         <a
                             href={`mailto:${SITE_CONFIG.CONTACT_EMAIL}`}
                             className="flex min-h-11 items-center gap-1.5 rounded-md px-1.5 align-middle transition-colors hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:text-amber-300"
@@ -122,9 +124,9 @@ export function RootNav({
                             <Mail className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
                             <span className="hidden whitespace-nowrap md:inline">{SITE_CONFIG.CONTACT_EMAIL}</span>
                         </a>
-                    </div>
+                    </div>}
 
-                    <ThemeSwitcher />
+                    {!profileOnly && <ThemeSwitcher />}
 
                     {/* User Menu or Auth Button */}
                     {isAuthenticated ? (
@@ -132,10 +134,10 @@ export function RootNav({
                             if (open) void refreshSession();
                         }}>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="flex items-center gap-2 pl-2 pr-3 text-xs sm:text-sm">
-                                    <UserCircle className="h-5 w-5" />
-                                    <div className="flex items-center gap-2">
-                                        <span className="hidden font-medium sm:inline">
+                                <Button variant="ghost" aria-label={profileOnly ? 'Apri il menu del profilo' : undefined} className="flex min-w-0 items-center gap-2 pl-2 pr-3 text-xs sm:text-sm">
+                                    <UserCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                                    <div className="flex min-w-0 items-center gap-2">
+                                        <span className="hidden truncate font-medium sm:inline">
                                             {state.user?.name || state.user?.fullName || 'Utente'}
                                         </span>
                                         {/* {state.user?.isAdmin && (

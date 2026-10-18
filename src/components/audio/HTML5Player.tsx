@@ -15,6 +15,7 @@ import { TimeDisplay } from './components/TimeDisplay';
 import { SeekBar } from './components/SeekBar';
 import { VolumeControl } from './components/VolumeControl';
 import { AudioControls } from './components/AudioControls';
+import { KidsAudioControls } from '@/components/kids/kids-audio-controls';
 import { uniquePlayedSeconds } from '@/lib/vercel-analytics/tracking';
 
 function getAudioSourceType(url: string): string | undefined {
@@ -39,7 +40,8 @@ const HTML5Player = ({
     isBookmarkActive,
     isBookmarkSaving = false,
     showBookmarkControl = false,
-    isBookmarkDisabled = false
+    isBookmarkDisabled = false,
+    variant = 'general'
 }: HTML5PlayerProps) => {
     // Track navigation
     const { currentTrack, handleNext, handlePrev, handleEnd } = useTrackNavigation({ tracks, initialTrackIndex });
@@ -67,6 +69,7 @@ const HTML5Player = ({
         showVolumeSlider,
         volumeSliderRef,
         volumeButtonRef,
+        toggleMute,
         handleVolumeChange,
         handleVolumeButtonClick
     } = useVolumeControl({
@@ -138,6 +141,29 @@ const HTML5Player = ({
                     Your browser does not support the audio element.
                 </audio>
 
+                {variant === 'kids' ? (
+                    <KidsAudioControls
+                        title={tracks[currentTrack].title}
+                        isPlaying={isPlaying}
+                        currentTime={currentTime}
+                        duration={duration}
+                        trackIndex={currentTrack}
+                        trackCount={tracks.length}
+                        volume={volume}
+                        muted={muted}
+                        onPlayPause={handlePlayPause}
+                        onPrev={handlePrev}
+                        onNext={handleNext}
+                        onSeek={handleSeek}
+                        onVolumeChange={handleVolumeChange}
+                        onToggleMute={toggleMute}
+                        bookmark={showBookmarkButton ? {
+                            active: bookmarkActive,
+                            disabled: !canBookmark || isBookmarkSaving,
+                            onToggle: () => { if (canBookmark) onBookmark?.(currentState); },
+                        } : undefined}
+                    />
+                ) : (<>
                 <div className="time-controls">
                     <div className="flex flex-row items-center justify-between mb-1">
                         <TrackInfo track={tracks[currentTrack]} />
@@ -196,6 +222,8 @@ const HTML5Player = ({
                         </div>
                     )}
                 </div>
+
+                </>)}
 
                 {showPlaylist && tracks.length > 1 && (
                     <div className="playlist">

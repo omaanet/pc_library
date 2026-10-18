@@ -10,12 +10,13 @@ interface ClientReadBookPageProps {
     bookId: string;
     book: Book | undefined;
     initialPage: number;
+    variant?: 'general' | 'kids';
 }
 
 // Dynamically import PageReader to avoid SSR issues with DOM manipulation
 const PageReader = dynamic(() => import('./PageReader'), { ssr: false });
 
-export default function ClientReadBookPage({ bookId, book, initialPage }: ClientReadBookPageProps) {
+export default function ClientReadBookPage({ bookId, book, initialPage, variant = 'general' }: ClientReadBookPageProps) {
     const { state } = useAuth();
     const { user, isLoading } = state;
 
@@ -31,19 +32,19 @@ export default function ClientReadBookPage({ bookId, book, initialPage }: Client
     }
 
     return (
-        <div className="h-full w-full">
+        <div className={`h-full w-full ${variant === 'kids' ? 'kids-world' : ''}`}>
             {/* Back Button */}
-            <BackButton />
+            <BackButton variant={variant} />
 
             {/* Main Content Area */}
-            <div className="min-h-screen flex flex-col relative bg-background text-foreground">
+            <div className={`min-h-screen flex flex-col relative text-foreground ${variant === 'kids' ? 'bg-[hsl(var(--kids-sky))]' : 'bg-background'}`}>
                 {!book ? (
                     <div className="flex items-center justify-center h-screen">
                         <p>Racconto non trovato.</p>
                     </div>
                 ) : (
                     <>
-                        <PageReader book={book} bookId={bookId} user={user} initialPage={initialPage} />
+                        <PageReader book={book} bookId={bookId} user={user} initialPage={initialPage} variant={variant} />
                     </>
                 )}
             </div>

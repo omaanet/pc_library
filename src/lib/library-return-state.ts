@@ -4,8 +4,11 @@ import type { Book } from '@/types';
 import type { LibraryFilters, LibrarySort, ViewMode } from '@/types/context';
 
 const STORAGE_KEY = 'bookLibrary_readerReturnState';
+const VISIBLE_COUNT_KEY = 'bookLibrary_generalVisibleCount';
 
 export interface LibraryReturnState {
+    scrollY?: number;
+    visibleCount?: number;
     selectedBookId: Book['id'];
     filters: LibraryFilters;
     sort: LibrarySort;
@@ -21,12 +24,19 @@ export function saveLibraryReturnState(state: Omit<LibraryReturnState, 'createdA
             STORAGE_KEY,
             JSON.stringify({
                 ...state,
+                scrollY: window.scrollY,
+                visibleCount: Number(sessionStorage.getItem(VISIBLE_COUNT_KEY)) || undefined,
                 createdAt: Date.now(),
             })
         );
     } catch {
         // Navigation should still work if storage is unavailable.
     }
+}
+
+export function saveLibraryVisibleCount(count: number): void {
+    if (typeof window === 'undefined') return;
+    try { sessionStorage.setItem(VISIBLE_COUNT_KEY, String(count)); } catch { /* Optional return-state persistence. */ }
 }
 
 export function readLibraryReturnState(): LibraryReturnState | null {

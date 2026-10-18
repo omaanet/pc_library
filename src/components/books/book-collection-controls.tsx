@@ -1,5 +1,5 @@
-import { ArrowDown, RefreshCw, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowDown, Sparkles } from 'lucide-react';
+import { KidsPortal } from '@/components/kids/kids-portal';
 import { BookWithSign } from '@/components/shared/book-with-sign';
 import { QuillStage } from '@/components/mascots/quill-stage';
 import { usePreviewBooks } from '@/hooks/use-preview-books';
@@ -12,12 +12,7 @@ import { usePreviewBooks } from '@/hooks/use-preview-books';
  * <BookCollectionControls />
  * ```
  */
-export interface BookCollectionControlsProps {
-    onRefresh?: () => void | Promise<void>;
-    isRefreshing?: boolean;
-}
-
-export function BookCollectionControls({ onRefresh, isRefreshing = false }: BookCollectionControlsProps) {
+export function BookCollectionControls() {
     const { previews } = usePreviewBooks();
 
     return (
@@ -57,20 +52,9 @@ export function BookCollectionControls({ onRefresh, isRefreshing = false }: Book
                 targetId="@#book-1760914128273"
             />
 
-            {onRefresh && (
-                <div className="flex shrink-0 justify-end sm:justify-start">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="px-3 sm:px-4"
-                        onClick={() => void onRefresh()}
-                        disabled={isRefreshing}
-                    >
-                        <RefreshCw className={isRefreshing ? 'h-4 w-4 mr-2 animate-spin' : 'h-4 w-4 mr-2'} />
-                        Aggiorna
-                    </Button>
-                </div>
-            )}
+            <div className="col-span-2 min-w-0 sm:col-span-1 sm:w-72 sm:shrink-0 md:w-80">
+                <KidsPortal />
+            </div>
         </div>
     );
 }

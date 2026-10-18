@@ -1,6 +1,7 @@
 import { getNeonClient } from '@/lib/db/client';
 import { extractRows, getFirstRow } from '@/lib/db/utils';
 import type { BookPreview, PreviewInput } from '@/types/book-preview';
+import type { BookGenre } from '@/lib/book-genres';
 
 const columns = `p.book_id AS "bookId", p.title,
     to_char(p.expected_publication_date, 'YYYY-MM-DD') AS "expectedPublicationDate",
@@ -11,10 +12,11 @@ const columns = `p.book_id AS "bookId", p.title,
     p.extract_enabled AS "extractEnabled", p.extract_source AS "extractSource",
     p.extract_html AS "extractHtml", p.extract_image_paths AS "extractImagePaths", b.cover_image AS "bookCover"`;
 
-export async function getPublicPreviews(): Promise<BookPreview[]> {
+export async function getPublicPreviews(genre?: BookGenre): Promise<BookPreview[]> {
     return extractRows(await getNeonClient().query<BookPreview>(
         `SELECT ${columns} FROM book_previews p JOIN books b ON b.id = p.book_id
-         WHERE p.is_visible = true ORDER BY p.display_order ASC NULLS LAST, p.book_id ASC`));
+         WHERE p.is_visible = true ${genre ? 'AND $1 = ANY(b.genres)' : ''}
+         ORDER BY p.display_order ASC NULLS LAST, p.book_id ASC`, genre ? [genre] : []));
 }
 
 export async function getBookPreview(bookId: string): Promise<BookPreview | null> {

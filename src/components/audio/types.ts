@@ -38,4 +38,6 @@ export interface HTML5PlayerProps {
     isBookmarkSaving?: boolean;
     showBookmarkControl?: boolean;
     isBookmarkDisabled?: boolean;
+    /** 'kids' renders the child-friendly controls; playback logic is unchanged. */
+    variant?: 'general' | 'kids';
 }

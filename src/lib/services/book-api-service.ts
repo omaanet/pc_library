@@ -1,9 +1,11 @@
+import type { BookGenre } from '@/lib/book-genres';
 import type { BookResponse } from '@/types';
 import type { LibraryFilters } from '@/types/context';
 import type { BookSortPreset } from '@/lib/book-sort';
 import { SITE_CONFIG } from '@/config/site-config';
 
 export interface FetchBooksParams {
+  genre?: BookGenre;
   page?: number;
   perPage: number;
   sortPreset?: BookSortPreset;
@@ -38,6 +40,7 @@ export const bookApiService = {
       displayPreviews: displayPreviews.toString(),
       isVisible: '1',
     });
+    if (params.genre) urlParams.set('genre', params.genre);
 
     if (sortPreset) {
       urlParams.set('sortPreset', sortPreset);
@@ -67,9 +70,9 @@ export const bookApiService = {
    * @returns Promise resolving to BookResponse
    * @throws Error if the request fails
    */
-  async fetchBooks(params: FetchBooksParams): Promise<BookResponse> {
+  async fetchBooks(params: FetchBooksParams, signal?: AbortSignal): Promise<BookResponse> {
     const urlParams = this.buildParams(params);
-    const response = await fetch(`/api/books?${urlParams}`, { cache: 'no-store' });
+    const response = await fetch(`/api/books?${urlParams}`, { cache: 'no-store', signal });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);

@@ -1,4 +1,5 @@
 'use client';
+import type { BookGenre } from '@/lib/book-genres';
 
 import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useLibrary } from '@/context/library-context';
@@ -20,6 +21,7 @@ import { SITE_CONFIG } from '@/config/site-config';
 import {
     clearLibraryReturnState,
     readLibraryReturnState,
+    saveLibraryVisibleCount,
 } from '@/lib/library-return-state';
 import type { Book } from '@/types';
 import { isAudioAvailable } from '@/lib/book-visibility';
@@ -29,6 +31,7 @@ import { BOOK_SORT_PRESETS } from '@/lib/book-sort';
 const PRELOAD_COUNT = 4;
 
 interface BookCollectionProps {
+    genre?: BookGenre;
     displayPreviews: number; // -1: all, 0: non-preview only, 1: preview only
 }
 
@@ -46,7 +49,7 @@ interface BookCollectionProps {
  * This separation ensures each BookCollection instance can maintain its own data
  * while sharing global UI preferences through context.
  */
-export function BookCollection({ displayPreviews }: BookCollectionProps) {
+export function BookCollection({ displayPreviews, genre }: BookCollectionProps) {
     // Context: Global state shared across app
     const {
         state: {
@@ -97,8 +100,8 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
         isInitialLoad,
         error,
         retry,
-        refresh,
     } = useBookData({
+        genre,
         displayPreviews,
         sortPreset: BOOK_SORT_PRESETS.MAIN_LIBRARY,
         initialBooks: cachedBooks,
@@ -109,10 +112,11 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
     });
 
     const finishReturnStateRestore = useCallback(() => {
+        if (returnState?.scrollY) requestAnimationFrame(() => window.scrollTo({ top: returnState.scrollY, behavior: 'instant' }));
         clearLibraryReturnState();
         setReturnState(null);
         setIsRestoringReturnState(false);
-    }, []);
+    }, [returnState]);
 
     useEffect(() => {
         if (!returnState || returnControlsRestoredRef.current) return;
@@ -141,7 +145,8 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
         if (isInitialLoad || isLoading || selectedBookFetchStartedRef.current) return;
 
         selectedBookFetchStartedRef.current = true;
-        void fetch(`/api/books/${returnState.selectedBookId}`, { cache: 'no-store' })
+        const controller = new AbortController();
+        void fetch(`/api/books/${returnState.selectedBookId}`, { cache: 'no-store', signal: controller.signal })
             .then(async (response) => {
                 if (!response.ok) {
                     throw new Error(`Failed to restore selected book: ${response.status}`);
@@ -158,6 +163,7 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
             .finally(() => {
                 finishReturnStateRestore();
             });
+        return () => controller.abort();
     }, [
         books,
         finishReturnStateRestore,
@@ -215,18 +221,31 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
         return result;
     }, [books, filters.hasAudio, normalizedSearchTerm]);
 
-    const [visibleCount, setVisibleCount] = useState(() => pageSize);
+    const [visibleCount, setVisibleCount] = useState(() => Number.isSafeInteger(returnState?.visibleCount) && (returnState?.visibleCount ?? 0) > 0 ? returnState!.visibleCount! : pageSize);
+    const visibleResetSignatureRef = useRef<string | null>(null);
 
     useEffect(() => {
+        const signature = `${pageSize}:${normalizedSearchTerm}:${!!filters.hasAudio}`;
+        if (returnState) {
+            visibleResetSignatureRef.current = `${pageSize}:${(returnState.filters.search || '').trim().toLowerCase()}:${!!returnState.filters.hasAudio}`;
+            return;
+        }
+        if (visibleResetSignatureRef.current === signature) return;
+        visibleResetSignatureRef.current = signature;
         setVisibleCount(pageSize);
+        // Restoration applies its own search/filter before the catalog loads.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pageSize, normalizedSearchTerm, filters.hasAudio]);
 
     useEffect(() => {
+        if (isInitialLoad) return;
         setVisibleCount((prev) => {
             if (filteredBooks.length === 0) return pageSize;
             return Math.min(prev, filteredBooks.length);
         });
-    }, [filteredBooks.length, pageSize]);
+    }, [filteredBooks.length, pageSize, isInitialLoad]);
+
+    useEffect(() => { saveLibraryVisibleCount(visibleCount); }, [visibleCount]);
 
     const visibleBooks = useMemo(() => {
         return filteredBooks.slice(0, visibleCount);
@@ -297,10 +316,7 @@ export function BookCollection({ displayPreviews }: BookCollectionProps) {
     return (
         <div className="w-full max-w-[2000px] mx-auto px-1 sm:px-4 space-y-4 sm:space-y-6">
             {/* Controls Section */}
-            <BookCollectionControls
-                onRefresh={refresh}
-                isRefreshing={!isInitialLoad && isLoading}
-            />
+            <BookCollectionControls />
 
             {/* Filters Section */}
             <BookCollectionFilters

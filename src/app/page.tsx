@@ -24,7 +24,6 @@ export default function HomePage() {
             />
 
             <main className="flex-1 mx-2 sm:container sm:mx-auto">
-
                 {/* Hero Section */}
                 <section className="relative isolate overflow-hidden pt-12 pb-4 sm:pt-12 sm:pb-6">
                     <div
@@ -79,14 +78,14 @@ export default function HomePage() {
                 {/* Collection Section */}
                 <section id="collection" className="w-full py-12 sm:py-16">
                     <div className="w-full container-fluid sm:container">
-                        <BookCollectionWrapper displayPreviews={SITE_CONFIG.DISPLAY_PREVIEWS.NON_PREVIEW_ONLY} />
+                        <BookCollectionWrapper genre="Racconti" displayPreviews={SITE_CONFIG.DISPLAY_PREVIEWS.NON_PREVIEW_ONLY} />
                     </div>
                 </section>
 
                 {/* Previews Collection Section */}
                 <section aria-labelledby="previews-title" className="w-full py-12 sm:py-16">
                     <BookErrorBoundary>
-                        <PreviewsCollection />
+                        <PreviewsCollection genre="Racconti" />
                     </BookErrorBoundary>
                 </section>
 

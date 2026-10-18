@@ -31,7 +31,7 @@ export async function GET(
             throw new ApiError(HttpStatus.NOT_FOUND, 'Audiobook not found');
         }
 
-        return NextResponse.json(audiobook);
+        return NextResponse.json(audiobook, { headers: { 'Cache-Control': 'private, no-store' } });
     } catch (error) {
         console.error('Error fetching audiobook:', error);
         return handleApiError(error, 'Failed to fetch audiobook data', HttpStatus.INTERNAL_SERVER_ERROR);

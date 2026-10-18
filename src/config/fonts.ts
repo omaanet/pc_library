@@ -1,5 +1,5 @@
 // src/config/fonts.ts
-import { Inter, Dancing_Script, Playfair_Display, Merriweather, Lora, Crimson_Text, EB_Garamond, Open_Sans, Poppins, Roboto, Montserrat, Space_Grotesk } from 'next/font/google';
+import { Inter, Dancing_Script, Playfair_Display, Merriweather, Lora, Crimson_Text, EB_Garamond, Open_Sans, Poppins, Roboto, Montserrat, Space_Grotesk, Fredoka } from 'next/font/google';
 
 // ============================================
 // FONT CONFIGURATION
@@ -37,3 +37,11 @@ export const readingFont = Lora({
 
 // CSS class to apply the reading font
 export const readingFontClass = 'font-[family-name:var(--font-reading),ui-serif,Georgia,serif]';
+
+// Soft rounded face for the kids library (`/bambini`); applied via the `--font-kids` variable.
+export const kidsFont = Fredoka({
+    subsets: ['latin'],
+    weight: ['400', '500', '600'],
+    display: 'swap',
+    variable: '--font-kids',
+});

@@ -221,7 +221,8 @@ function isProtectedRoute(pathname: string): boolean {
 }
 
 function isReadBookRoute(pathname: string): boolean {
-    return pathname === '/read-book' || pathname.startsWith('/read-book/');
+    return pathname === '/read-book' || pathname.startsWith('/read-book/')
+        || pathname.startsWith('/bambini/read-book/');
 }
 
 // Helper to check if a route is an auth route (login, register, etc.)

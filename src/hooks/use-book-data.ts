@@ -1,9 +1,11 @@
+import type { BookGenre } from '@/lib/book-genres';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Book, BookResponse } from '@/types';
 import type { BookSortPreset } from '@/lib/book-sort';
 import { bookApiService } from '@/lib/services/book-api-service';
 
 export interface UseBookDataParams {
+  genre?: BookGenre;
   displayPreviews: number;
   sortPreset: BookSortPreset;
   initialBooks?: Book[];
@@ -46,6 +48,7 @@ export interface UseBookDataReturn {
  * ```
  */
 export function useBookData({
+  genre,
   displayPreviews,
   sortPreset,
   initialBooks = [],
@@ -67,7 +70,9 @@ export function useBookData({
   });
 
   const activeRequestIdRef = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
   const seededFromCacheRef = useRef(hasInitialBooks);
+  useEffect(() => () => { activeRequestIdRef.current++; controllerRef.current?.abort(); }, []);
 
   /**
    * Fetches books from the API using the book API service
@@ -75,6 +80,9 @@ export function useBookData({
   const fetchBooks = useCallback(
     async () => {
       const requestId = ++activeRequestIdRef.current;
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
       const loadedVersion = booksCacheVersion;
 
       try {
@@ -86,7 +94,8 @@ export function useBookData({
           perPage: -1,
           sortPreset,
           displayPreviews,
-        });
+          genre,
+        }, controller.signal);
 
         if (requestId !== activeRequestIdRef.current) {
           return;
@@ -124,7 +133,7 @@ export function useBookData({
         }
       }
     },
-    [booksCacheVersion, displayPreviews, sortPreset, onBooksLoaded, onError]
+    [booksCacheVersion, displayPreviews, genre, sortPreset, onBooksLoaded, onError]
   );
 
   /**
@@ -150,6 +159,7 @@ export function useBookData({
     }
 
     fetchBooks();
+    return () => { activeRequestIdRef.current++; controllerRef.current?.abort(); };
   }, [booksCacheVersion, displayPreviews, sortPreset, fetchBooks]);
 
   return {

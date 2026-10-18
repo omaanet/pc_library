@@ -1,7 +1,8 @@
+import type { BookGenre } from '@/lib/book-genres';
 import type { PublicBookPreview } from '@/types/book-preview';
 
-export async function fetchPreviews(signal?: AbortSignal): Promise<PublicBookPreview[]> {
-    const response = await fetch('/api/previews', { cache: 'no-store', signal });
+export async function fetchPreviews(signal?: AbortSignal, genre?: BookGenre): Promise<PublicBookPreview[]> {
+    const response = await fetch(`/api/previews${genre ? `?genre=${encodeURIComponent(genre)}` : ''}`, { cache: 'no-store', signal });
     if (!response.ok) throw new Error('Impossibile caricare le anteprime');
     return (await response.json()).previews;
 }
