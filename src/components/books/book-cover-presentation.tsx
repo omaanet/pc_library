@@ -20,6 +20,8 @@ interface BookCoverPresentationProps {
     imageStyle?: CSSProperties;
     skeletonClassName?: string;
     sizes?: string;
+    loading?: 'eager' | 'lazy';
+    preserveAspectRatio?: boolean;
     showBadges?: boolean;
     loadingFallback?: ReactNode;
 }
@@ -38,6 +40,8 @@ export function BookCoverPresentation({
     imageStyle,
     skeletonClassName,
     sizes,
+    loading = 'lazy',
+    preserveAspectRatio = false,
     showBadges = true,
     loadingFallback,
 }: BookCoverPresentationProps) {
@@ -49,7 +53,8 @@ export function BookCoverPresentation({
         {
             bookId: isPlaceholder ? book.id : undefined,
             cacheKey: book.updatedAt,
-            mode: isPlaceholder ? undefined : 'cover',
+            mode: isPlaceholder || preserveAspectRatio ? undefined : 'cover',
+            fit: preserveAspectRatio ? 'inside' : undefined,
         }
     );
     const imageUrl = coverUrl;
@@ -104,6 +109,7 @@ export function BookCoverPresentation({
                 )}
                 style={imageStyle}
                 sizes={sizes}
+                loading={loading}
                 onLoad={() => setResolvedImage({
                     url: activeImageUrl,
                     status: 'loaded',

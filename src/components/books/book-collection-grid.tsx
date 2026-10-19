@@ -34,10 +34,12 @@ export function BookCollectionGrid({
   if (viewMode === 'grid') {
     return (
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 w-full">
-        {books.map((book) => (
+        {/* Load the first row at the widest breakpoint without waiting for lazy loading. */}
+        {books.map((book, index) => (
           <BookGridCard
             key={book.id}
             book={book}
+            eagerCover={index < 5}
             onSelect={onSelectBook}
           />
         ))}

@@ -18,6 +18,7 @@ interface BookGridCardProps {
     book: Book;
     onSelect: (book: Book) => void;
     className?: string;
+    eagerCover?: boolean;
 }
 
 const ACTION_LABELS: Record<BookPresentationMode, string> = {
@@ -27,7 +28,7 @@ const ACTION_LABELS: Record<BookPresentationMode, string> = {
     unavailable: 'Non disponibile',
 };
 
-export function BookGridCard({ book, onSelect, className }: BookGridCardProps) {
+export function BookGridCard({ book, onSelect, className, eagerCover = false }: BookGridCardProps) {
     const hasVisibleAudio = isAudioAvailable(book);
     const presentationMode = getBookPresentationMode(book);
     const actionLabel = ACTION_LABELS[presentationMode];
@@ -58,6 +59,7 @@ export function BookGridCard({ book, onSelect, className }: BookGridCardProps) {
                     <BookCoverPresentation
                         book={book}
                         size="grid"
+                        loading={eagerCover ? 'eager' : 'lazy'}
                         alt=""
                         className="inline-flex max-w-full transition-transform duration-300 group-hover:scale-[var(--book-grid-cover-hover-scale)] motion-reduce:transition-none"
                         imageClassName="h-auto w-auto max-w-full"

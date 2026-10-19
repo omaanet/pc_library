@@ -166,6 +166,8 @@ export function KidsLibrary() {
                                         <BookCoverPresentation
                                             book={book}
                                             size="grid"
+                                            preserveAspectRatio
+                                            loading={index < 4 ? 'eager' : 'lazy'}
                                             alt=""
                                             showBadges={false}
                                             className="kids-cover-inner"

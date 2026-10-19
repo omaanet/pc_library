@@ -63,6 +63,7 @@ export function KidsBookStage({ book, isAuthenticated, onClose, onLogin }: KidsB
                     <BookCoverPresentation
                         book={book}
                         size="dialog"
+                        preserveAspectRatio
                         alt={`Copertina di ${book.title}`}
                         showBadges={false}
                         imageClassName="h-auto w-auto max-w-full"
