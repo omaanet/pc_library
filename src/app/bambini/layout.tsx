@@ -3,8 +3,8 @@ import { kidsFont } from '@/config/fonts';
 import '@/styles/kids.css';
 
 export const metadata: Metadata = {
-    title: 'Il mondo di Corneli',
-    description: 'Racconti per bambini da leggere e ascoltare insieme a Corneli Giramondo.',
+    title: 'L’atlante delle storie di Cornelio Giramondo',
+    description: 'Un mondo di racconti per bambini da esplorare, leggere e ascoltare insieme a Cornelio Giramondo.',
 };
 
 export default function KidsLayout({ children }: { children: React.ReactNode }) {

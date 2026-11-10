@@ -34,7 +34,7 @@ export function KidsPortal() {
                 onClick={enter}
                 prefetch
                 className="kids-world kids-strip"
-                aria-label="Entra nel mondo di Corneli: racconti per bambini"
+                aria-label="Entra nel mondo di Cornelio Giramondo: racconti per bambini"
             >
                 <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
                     <defs>
@@ -60,7 +60,7 @@ export function KidsPortal() {
                     <path d={TEAR_FIBERS} className="kids-strip-edge-fibers" />
                 </svg>
                 <span className="kids-strip-label">
-                    <span className={`kids-strip-title ${displayFontClass}`}>Il mondo di Corneli</span>
+                    <span className={`kids-strip-title ${displayFontClass}`}>Il mondo di Cornelio</span>
                 </span>
             </Link>
             {wipe && (

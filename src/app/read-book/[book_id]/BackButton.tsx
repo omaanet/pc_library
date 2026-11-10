@@ -34,7 +34,7 @@ export function BackButton({ variant = 'general' }: { variant?: 'general' | 'kid
         <button
             onClick={handleBackClick}
             className={variant === 'kids' ? 'kids-reader-chip kids-reader-back' : 'fixed top-4 left-4 z-20 text-[#8dec6f] hover:text-[#70bc58] transition-colors'}
-            aria-label={variant === 'kids' ? 'Torna alla biblioteca di Corneli' : 'Torna alla biblioteca'}
+            aria-label={variant === 'kids' ? 'Torna alla biblioteca di Cornelio' : 'Torna alla biblioteca'}
         >
             <CornerUpLeft className="h-10 w-10" />
         </button>
