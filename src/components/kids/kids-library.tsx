@@ -110,6 +110,10 @@ export function KidsLibrary() {
                         <button type="button" className="atlas-surprise" disabled={visible.length === 0} onClick={() => selectBook(visible[Math.floor(Math.random() * visible.length)])}><Sparkles aria-hidden="true" /> Scegli tu, Cornelio!</button>
                         <label className="atlas-search"><Search aria-hidden="true" /><span className="sr-only">Cerca un racconto</span><input type="search" placeholder="Cerchi una storia?" value={search} onChange={event => setSearch(event.target.value)} /></label>
                     </div>
+                    <p className="atlas-legend" aria-hidden="true">
+                        <span><i className="atlas-ribbon atlas-ribbon-read" /> si legge</span>
+                        <span><i className="atlas-ribbon atlas-ribbon-listen" /> si ascolta</span>
+                    </p>
                     <p className="sr-only" role="status">{!isLoading && !isInitialLoad && !error ? `${visible.length} racconti disponibili` : ''}</p>
                     <div className="atlas-map">
                         {(isLoading || isInitialLoad) && books.length === 0 ? (
@@ -120,16 +124,42 @@ export function KidsLibrary() {
                             <div className="atlas-message"><BookOpen aria-hidden="true" /><h3>{books.length === 0 ? 'Le prossime avventure stanno arrivando' : 'Qui non ci sono ancora storie'}</h3><p>{books.length === 0 ? 'Torna presto a trovare Cornelio!' : 'Prova un altro titolo o torna a tutte le storie.'}</p>{books.length > 0 && <button type="button" className="atlas-start" onClick={() => { setSearch(''); setAudioOnly(false); }}>Mostra tutte le storie</button>}</div>
                         ) : (
                             <ul className="atlas-trail" aria-label="I racconti">
-                                {visible.map((book, index) => (
-                                    <li key={book.id} className="atlas-stop" style={{ '--book-tilt': `${[-4, 3, -2, 4][index % 4]}deg` } as CSSProperties}>
-                                        <span className="atlas-stop-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                                        <button type="button" className="atlas-book" onClick={() => selectBook(book)} aria-label={`Scopri: ${book.title}`}>
-                                            <span className="atlas-book-cover"><BookCoverPresentation book={book} size="grid" preserveAspectRatio loading={index < 4 ? 'eager' : 'lazy'} alt="" showBadges={false} className="atlas-cover-inner" imageClassName="h-auto w-full" /></span>
-                                            <span className="atlas-book-title">{book.title}</span>
-                                            <span className="atlas-book-kind">{isAudioAvailable(book) ? <><Headphones aria-hidden="true" /> Anche da ascoltare</> : <><BookOpen aria-hidden="true" /> Un mondo da leggere</>}</span>
-                                        </button>
-                                    </li>
-                                ))}
+                                {visible.map((book, index) => {
+                                    const mode = getBookPresentationMode(book);
+                                    const canRead = mode === 'reading-only' || mode === 'reading-and-audio';
+                                    const canListen = mode === 'audio-only' || mode === 'reading-and-audio';
+                                    const kindLabel = canRead && canListen ? 'da leggere e da ascoltare' : canListen ? 'da ascoltare' : 'da leggere';
+                                    return (
+                                        <li key={book.id} className="atlas-stop" style={{ '--book-tilt': `${[-4, 3, -2, 4][index % 4]}deg` } as CSSProperties}>
+                                            <button type="button" className="atlas-book" onClick={() => selectBook(book)} aria-label={`Scopri: ${book.title} (${kindLabel})`}>
+                                                <span className="atlas-book-stage">
+                                                    <span className="atlas-book-cover">
+                                                        <BookCoverPresentation
+                                                            book={book}
+                                                            size="grid"
+                                                            preserveAspectRatio
+                                                            loading={index < 4 ? 'eager' : 'lazy'}
+                                                            alt=""
+                                                            showBadges={false}
+                                                            className="atlas-cover-inner"
+                                                            imageClassName="h-auto w-full"
+                                                            /* Bookmark ribbons slide out from between the pages once the cover is there:
+                                                             * green = to read, blue = to listen (see the legend above). */
+                                                            overlay={(
+                                                                <span className="atlas-ribbons" aria-hidden="true">
+                                                                    {canRead && <span className="atlas-ribbon atlas-ribbon-read" />}
+                                                                    {canListen && <span className="atlas-ribbon atlas-ribbon-listen" />}
+                                                                </span>
+                                                            )}
+                                                        />
+                                                    </span>
+                                                    <span className="atlas-book-ground" aria-hidden="true" />
+                                                </span>
+                                                <span className="atlas-book-title">{book.title}</span>
+                                            </button>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         )}
                     </div>

@@ -131,6 +131,8 @@
 }
 
 .atlas-night-sky span:nth-child(3) {
+    /* Crescent moon: hidden for now, the night painting already has its own moon. Remove `display` to bring it back. */
+    display: none;
     top: 5%;
     right: 15%;
     font-size: 5rem;
@@ -481,26 +483,6 @@
     border-radius: 50% 50% 0 0;
 }
 
-.atlas-stop-number {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    position: absolute;
-    left: -.5rem;
-    top: -.7rem;
-    border: 1px solid #c5b67e;
-    border-radius: 50%;
-    color: #8b733b;
-    font-size: .65rem;
-    letter-spacing: .1em;
-    background: #fff9eb;
-}
-
-.atlas-stop:nth-child(even) .atlas-stop-number {
-    top: 2rem;
-}
-
 .atlas-book {
     display: flex;
     align-items: center;
@@ -512,15 +494,29 @@
     color: #28473d;
 }
 
+/* Each book is "placed" in the scene: a contact shadow on the ground, light that follows day and night,
+ * and a title that sits directly on the painting with a soft halo instead of a box. */
+.atlas-book {
+    --book-night: var(--night-opacity, 0);
+    --book-ink: color-mix(in srgb, #24443a calc((1 - var(--book-night)) * 100%), #fff1d6);
+    --book-halo: color-mix(in srgb, #fff9eb calc((1 - var(--book-night)) * 100%), #0e1a2c);
+    position: relative;
+}
+
+.atlas-book-stage {
+    position: relative;
+    display: block;
+    width: min(100%, 185px);
+}
+
 .atlas-book-cover {
     display: flex;
     justify-content: center;
-    width: min(100%, 185px);
+    width: 100%;
     aspect-ratio: 254/360;
     transform: rotate(var(--book-tilt));
-    transform-origin: 50% 90%;
-    transition: transform .3s ease;
-    filter: drop-shadow(6px 13px 7px #4b4b2d30);
+    transform-origin: 50% 96%;
+    transition: transform .35s cubic-bezier(.3,1.4,.6,1);
 }
 
 .atlas-cover-inner {
@@ -537,46 +533,193 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    border-radius: .2rem .6rem .6rem .2rem;
+    border-radius: .15rem .55rem .55rem .15rem;
+    /* Page edges dim with the light (a bright edge in a dark scene reads as a glow), plus a tight cast shadow. */
+    --page-edge: color-mix(in srgb, #fffdf4 calc((1 - var(--night-opacity, 0)) * 100%), #b9b199);
+    box-shadow:
+        3px 0 0 -1px var(--page-edge),
+        5px 0 0 -2px color-mix(in srgb, var(--page-edge) 65%, transparent),
+        0 9px 12px -7px rgb(18 26 18 / calc(.35 + var(--night-opacity, 0) * .3));
+    filter:
+        brightness(calc(1 - var(--night-opacity, 0) * .16))
+        saturate(calc(.96 - var(--night-opacity, 0) * .06));
+}
+
+.atlas-book-ground {
+    position: absolute;
+    left: 6%;
+    right: 2%;
+    bottom: -.55rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, rgb(40 52 28 / calc(.5 + var(--night-opacity, 0) * .2)), transparent 70%);
+    filter: blur(2.5px);
+    transition: transform .35s ease, opacity .35s ease;
+    pointer-events: none;
 }
 
 .atlas-book:hover .atlas-book-cover,
 .atlas-book:focus-visible .atlas-book-cover {
-    transform: translateY(-10px) rotate(0);
+    transform: translateY(-12px) rotate(0);
 }
 
+.atlas-book:hover .atlas-book-ground,
+.atlas-book:focus-visible .atlas-book-ground {
+    transform: scale(.82);
+    opacity: .7;
+}
+
+/* Cartographic label: the name of the place, in italic serif ink with a fine rule and a star,
+ * written straight onto the painting like the names on an old atlas. */
 .atlas-book-title {
+    position: relative;
     display: block;
-    margin-top: 1.4rem;
+    margin-top: 1.2rem;
     max-width: 100%;
     overflow-wrap: anywhere;
-    font-size: 1.15rem;
+    font-family: var(--font-reading), 'Palatino Linotype', Georgia, serif;
+    font-size: 1.2rem;
+    font-style: italic;
     font-weight: 500;
-    line-height: 1.25;
+    letter-spacing: .01em;
+    line-height: 1.2;
     text-align: center;
-    background: #fff9ebe8;
-    padding: .4rem .65rem;
-    border-radius: .5rem;
-    box-shadow: 0 3px 12px #493b1610;
+    color: var(--book-ink);
+    text-shadow: 0 0 4px var(--book-halo), 0 0 9px var(--book-halo), 0 0 14px var(--book-halo);
+    /* The label hangs from the book: it leans with it and lifts with it. The pivot is the point
+     * where the cover meets the ground, which sits one title-margin above the label. */
+    transform: rotate(var(--book-tilt));
+    transform-origin: 50% -1.1rem;
+    transition: transform .35s cubic-bezier(.3,1.4,.6,1);
 }
 
-.atlas-book-kind {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    margin-top: .55rem;
-    font-size: .68rem;
-    font-family: 'Trebuchet MS',sans-serif;
-    background: #fff9ebee;
-    padding: .25rem .5rem;
-    border-radius: .4rem;
-    color: #3e5639;
+.atlas-book:hover .atlas-book-title,
+.atlas-book:focus-visible .atlas-book-title {
+    transform: translateY(-12px) rotate(0);
 }
 
-.atlas-book-kind svg {
-    width: .9rem;
-    height: .9rem;
+.atlas-book-title::after {
+    content: '✦';
+    display: block;
+    width: 72%;
+    margin: .4rem auto 0;
+    color: color-mix(in srgb, #a07a2c calc((1 - var(--book-night)) * 100%), #f2cf8a);
+    font-style: normal;
+    font-size: .6rem;
+    line-height: 1;
+    background:
+        linear-gradient(currentColor, currentColor) left center / calc(50% - .65rem) 1px no-repeat,
+        linear-gradient(currentColor, currentColor) right center / calc(50% - .65rem) 1px no-repeat;
+    text-shadow: none;
 }
+
+/* Bookmark ribbons hanging over the top of the book: green = read, blue = listen. */
+.atlas-book-cover { position: relative; }
+
+/* Bookmark ribbons come out of the top of the book, bend over its top edge and fall down the cover,
+ * lying flat on it: a rounded fold at the edge, a crease shadow just below it, a cast shadow on the
+ * cover, and a lifted swallow-tail tip. */
+.atlas-ribbons {
+    position: absolute;
+    top: -.55rem;
+    right: 9%;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: .36rem;
+    transform-origin: 50% 0;
+    filter: drop-shadow(1px 3px 2.5px #0c140e59) drop-shadow(0 0 1px #0c140e40);
+    pointer-events: none;
+    /* Unroll down the cover when it appears. */
+    animation: atlas-ribbon-out .8s .25s cubic-bezier(.3,1.35,.5,1) both;
+    /* Cloth hangs by gravity: on a tilted book it stays plumb, i.e. rotated against the tilt. When the book
+     * lifts and straightens, the ribbon swings back with an elastic overshoot around the fold. */
+    rotate: calc(var(--book-tilt, 0deg) * -1.6);
+    transition: rotate 1.25s cubic-bezier(.22,2.6,.42,.78);
+}
+
+.atlas-book:hover .atlas-ribbons,
+.atlas-book:focus-visible .atlas-ribbons {
+    rotate: 0deg;
+}
+
+.atlas-ribbon {
+    --rib-dark: #2b6e50;
+    --rib-light: #58ad82;
+    position: relative;
+    display: block;
+    width: 1.1rem;
+    height: 3.4rem;
+    /* Rounded bend over the edge (border-radius) and swallow-tail tip (clip-path). */
+    border-radius: .55rem .55rem 0 0 / .5rem .5rem 0 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transform-origin: 50% 0;
+    animation: atlas-ribbon-sway 6s ease-in-out infinite alternate;
+    background:
+        linear-gradient(180deg, #00000059 0, #ffffff40 .2rem, transparent .52rem),
+        linear-gradient(180deg, transparent .5rem, #0000004d .6rem, transparent 1rem),
+        linear-gradient(0deg, #ffffff2e, transparent .8rem),
+        linear-gradient(90deg, #00000042 0, transparent 2px, transparent calc(100% - 2px), #00000042 100%),
+        repeating-linear-gradient(0deg, #ffffff14 0 1px, transparent 1px 3px),
+        linear-gradient(90deg, var(--rib-dark), var(--rib-light) 38%, var(--rib-dark) 78%);
+}
+
+/* Stitched seam along both hems, starting below the fold. */
+.atlas-ribbon::before {
+    content: '';
+    position: absolute;
+    inset: .75rem 3px .35rem;
+    border-inline: 1px dashed #ffffff4d;
+}
+
+.atlas-ribbon-read { --rib-dark: #2a6a4d; --rib-light: #5cb287; --tilt: -1.2deg; height: 3.5rem; }
+.atlas-ribbon-listen { --rib-dark: #2b6593; --rib-light: #5fa7d6; --tilt: 1.8deg; height: 3rem; animation-delay: -2.8s; }
+
+@keyframes atlas-ribbon-out {
+    from { transform: scaleY(.15); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+/* Hangs from the fold and swings very slightly, like cloth in a light breeze. */
+@keyframes atlas-ribbon-sway {
+    from { transform: rotate(calc(var(--tilt, 0deg) - .9deg)) skewX(-1deg); }
+    to { transform: rotate(calc(var(--tilt, 0deg) + 1.2deg)) skewX(1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-ribbons { animation: none; transition: none; }
+
+    .atlas-ribbon {
+        animation: none;
+        transform: rotate(var(--tilt, 0deg));
+    }
+}
+
+/* Atlas-style legend explaining the ribbons. */
+.atlas-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1.4rem;
+    margin: .8rem 0 0;
+    font-family: var(--font-reading), Georgia, serif;
+    font-size: .85rem;
+    font-style: italic;
+    color: color-mix(in srgb, #3f5a4b calc((1 - var(--night-opacity, 0)) * 100%), #f3e6c8);
+    text-shadow: 0 0 5px color-mix(in srgb, #fff9eb calc((1 - var(--night-opacity, 0)) * 100%), #0e1a2c), 0 0 10px color-mix(in srgb, #fff9eb calc((1 - var(--night-opacity, 0)) * 100%), #0e1a2c);
+}
+
+.atlas-legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.atlas-legend .atlas-ribbon {
+    width: .7rem;
+    height: 1.3rem;
+    animation: none;
+    transform: none;
+    border-radius: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    background: linear-gradient(90deg, var(--rib-dark), var(--rib-light) 40%, var(--rib-dark));
+}
+
+.atlas-legend .atlas-ribbon::before { display: none; }
 
 .atlas-message {
     display: flex;
@@ -828,7 +971,6 @@
 }
 
 .atlas-time-popover output {
-    display: inline-block;
     float: right;
     min-width: 3rem;
     margin-left: .4rem;
@@ -907,13 +1049,10 @@
     }
 
     .atlas-book-title {
-        font-size: 1rem;
+        font-size: 1.08rem;
     }
 
-    .atlas-book-kind {
-        font-size: .6rem;
     }
-}
 
 @media (max-width: 700px) {
     .atlas-home {
@@ -1057,27 +1196,21 @@
         padding-top: 3rem;
     }
 
-    .atlas-stop-number {
-        left: 0;
-    }
-
-    .atlas-stop:nth-child(even) .atlas-stop-number {
-        top: 1rem;
-    }
-
-    .atlas-book-cover {
+    .atlas-book-stage {
         width: min(100%, 165px);
     }
 
-    .atlas-book-kind {
-        gap: .25rem;
+    .atlas-ribbon {
+        width: .9rem;
+        height: 2.5rem;
     }
 
-    .atlas-book-kind svg {
-        width: .75rem;
+    .atlas-legend {
+        gap: 1rem;
+        font-size: .8rem;
     }
 
-    .atlas-footer {
+            .atlas-footer {
         gap: 1rem;
         font-size: .8rem;
     }
@@ -1126,12 +1259,7 @@
         gap: 1rem;
     }
 
-    .atlas-book-kind {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .atlas-start svg {
+        .atlas-start svg {
         width: 1rem;
     }
 }

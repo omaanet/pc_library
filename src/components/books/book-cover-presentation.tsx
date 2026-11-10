@@ -24,6 +24,8 @@ interface BookCoverPresentationProps {
     preserveAspectRatio?: boolean;
     showBadges?: boolean;
     loadingFallback?: ReactNode;
+    /** Rendered next to the image once it has loaded (e.g. decorations that must not appear before the cover). */
+    overlay?: ReactNode;
 }
 
 type ResolvedImageState = {
@@ -44,6 +46,7 @@ export function BookCoverPresentation({
     preserveAspectRatio = false,
     showBadges = true,
     loadingFallback,
+    overlay,
 }: BookCoverPresentationProps) {
     const { width, height } = DEFAULT_COVER_SIZES[size];
     const isPlaceholder = book.coverImage === IMAGE_CONFIG.placeholder.token;
@@ -116,6 +119,8 @@ export function BookCoverPresentation({
                 })}
                 onError={handleImageError}
             />
+
+            {imageStatus === 'loaded' && overlay}
 
             {imageFailed && (
                 <span
