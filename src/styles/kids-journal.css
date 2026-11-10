@@ -20,7 +20,7 @@
     left: 50%;
     z-index: 81;
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: min(58rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     overflow: auto;
@@ -31,9 +31,23 @@
     border-radius: 1.5rem;
     background: #fff9e9;
     color: #293e2e;
-    box-shadow: 0 24px 100px #152b3266, 0 6px 0 #99794b;
+    box-shadow: 0 24px 100px #152b3266, 0 4px 8px #6d512e55;
     font-family: var(--font-base), system-ui, sans-serif;
 }
+
+.kids-opening-proxy {
+    position: fixed;
+    z-index: 82;
+    pointer-events: none;
+    transform-origin: center;
+    font-family: var(--font-base), system-ui, sans-serif;
+}
+.kids-opening-leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
+.kids-opening-front, .kids-opening-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 2px 8px 8px 2px; overflow: hidden; }
+.kids-opening-front img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.kids-opening-inner-page { position: absolute; inset: 0; background: linear-gradient(90deg, #eadcbe, #fff9e9 14%, #f8efd9); }
+.kids-opening-back { transform: rotateY(180deg); background: #f1e4c6; }
+.kids-opening-page-copy { transform-origin: top left; box-sizing: border-box; }
 
 .kids-journal-close {
     position: absolute;
@@ -44,21 +58,21 @@
     place-items: center;
     width: 48px;
     height: 48px;
-    border: 1px solid #b7a479;
+    border: 1px solid transparent;
     border-radius: 50%;
-    background: #fff9e9;
+    background: transparent;
     color: #354d38;
 }
 
-.kids-journal-close:hover { background: #f4e7bc; }
+.kids-journal-close:hover { color: #806335; }
 .kids-journal-close svg { width: 24px; height: 24px; }
-.kids-journal-cover-page { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; min-width: 0; padding: 3rem 2rem 2rem; background: radial-gradient(ellipse at 30% 30%, #fffdf5, transparent 70%), #f1e4c6; box-shadow: inset -10px 0 16px -14px #76623d; text-align: center; }
+.kids-journal-cover-page { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; min-width: 0; min-height: 0; overflow: auto; padding: 3rem 2rem 2rem; background: radial-gradient(ellipse at 30% 30%, #fffdf5, transparent 70%), #f1e4c6; box-shadow: inset -10px 0 16px -14px #76623d; text-align: center; }
 .kids-journal-eyebrow { display: flex; align-items: center; gap: .45rem; color: #656043; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .kids-journal-eyebrow svg { width: 1.1rem; height: 1.1rem; flex: none; }
 .kids-journal-cover { width: min(100%, 14rem); }
 .kids-journal-cover img { display: block; margin: auto; max-height: 22rem; border-radius: .3rem; box-shadow: 6px 10px 18px #604c3633; }
 .kids-journal-note { margin: 0; color: #656043; font-family: var(--font-reading), Georgia, serif; font-style: italic; font-size: .95rem; line-height: 1.6; }
-.kids-journal-story-page { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; min-width: 0; padding: 4.5rem 2.5rem 2.5rem; border-left: 1px solid #d6c5a0; }
+.kids-journal-story-page { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; min-width: 0; min-height: 0; overflow: auto; padding: 4.5rem 2.5rem 2.5rem; border-left: 1px solid #d6c5a0; }
 .kids-journal-title { margin: 0; font-family: var(--font-kids), 'Trebuchet MS', sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
 .kids-journal-meta { display: flex; gap: .5rem; align-items: center; margin: 0; color: #52634b; font-size: .9rem; }
 .kids-journal-meta svg { width: 1.1rem; height: 1.1rem; flex: none; }
@@ -73,19 +87,102 @@
 .kids-journal-action-listen { border-color: #b1c9cf; background: #deeff0; color: #285365; }
 .kids-journal-action-listen:hover, .kids-journal-action-listen[aria-pressed="true"] { background: #c1e0e4; }
 .kids-journal-audio { width: 100%; min-width: 0; }
-.kids-world.kids-journal :focus-visible { outline: 3px solid #236c92; outline-offset: 4px; }
+.kids-world.kids-journal :focus-visible { outline: 2px solid #72532a; outline-offset: 3px; }
+
+/* Cornelio's field journal: warm paper, brass details and a little starlight. */
+.kids-journal-cover-page {
+    position: relative;
+    justify-content: center;
+    gap: clamp(.8rem, 2.2vh, 1.35rem);
+    padding: 2.4rem 2rem;
+    background:
+        radial-gradient(ellipse at 88% 52%, color-mix(in srgb, transparent, #ffd37a calc(var(--journal-night, 0) * 48%)), transparent 38%),
+        radial-gradient(ellipse at 88% 52%, transparent 0%, color-mix(in srgb, transparent, #563315 calc(var(--journal-night, 0) * 68%)) 95%),
+        radial-gradient(ellipse at 50% 42%, #fffaf0 0%, transparent 68%), linear-gradient(135deg, #f6edda, #eadebf);
+}
+.kids-journal-cover-page::before {
+    content: '';
+    position: absolute;
+    inset: .8rem 1rem;
+    border: 1px solid #a68b5740;
+    border-radius: .65rem 0 0 .65rem;
+    pointer-events: none;
+}
+.kids-journal-signature { position: relative; justify-content: center; color: #75633e; font-size: .7rem; letter-spacing: .15em; }
+.kids-journal-cover { position: relative; width: min(76%, 16.5rem); flex: 0 0 auto; padding: .45rem; border: 1px solid #b69a6166; border-radius: 1rem; background: #fffaf080; box-shadow: 0 14px 30px #6c553125, 0 3px 8px #6c55311a; }
+.kids-journal-cover::before, .kids-journal-cover::after { position: absolute; z-index: 1; color: #b28a43; font-size: 1rem; pointer-events: none; }
+.kids-journal-cover::before { content: '✦'; top: -.7rem; left: -.65rem; }
+.kids-journal-cover::after { content: '✧'; right: -.75rem; bottom: -.6rem; font-size: 1.35rem; }
+.kids-journal-cover img { max-height: min(43vh, 25rem); border-radius: .7rem; box-shadow: 0 7px 18px #604c3633; }
+.kids-journal-cover-caption { position: relative; text-align: center; }
+.kids-journal-ornament { display: block; margin-bottom: .3rem; color: #b28a43; font-size: .8rem; }
+.kids-journal-note { color: #76613d; font-size: clamp(.85rem, 1.3vw, 1rem); line-height: 1.5; }
+.kids-journal-story-page {
+    position: relative;
+    gap: .95rem;
+    padding: clamp(3.5rem, 8vh, 5rem) clamp(1.5rem, 4vw, 3.25rem) 2.25rem;
+    background:
+        radial-gradient(ellipse at 12% 52%, color-mix(in srgb, transparent, #ffd37a calc(var(--journal-night, 0) * 48%)), transparent 38%),
+        radial-gradient(ellipse at 12% 52%, transparent 0%, color-mix(in srgb, transparent, #563315 calc(var(--journal-night, 0) * 68%)) 95%),
+        radial-gradient(ellipse at 95% 0%, #f6eacb88, transparent 45%), #fffaf0;
+    box-shadow: inset 12px 0 20px -17px #7f6848;
+}
+.kids-journal-story-label { color: #8a7040; font-size: .7rem; }
+.kids-journal-story-label svg { color: #b28a43; }
+.kids-journal-title { color: #294435; font-size: clamp(2rem, 3.5vw, 3.1rem); line-height: 1.08; }
+.kids-journal-divider { display: flex; align-items: center; gap: .65rem; width: min(100%, 12rem); color: #b89555; font-size: .75rem; }
+.kids-journal-divider::before, .kids-journal-divider::after { content: ''; height: 1px; background: #c9b582; }
+.kids-journal-divider::before { width: 1.5rem; }
+.kids-journal-divider::after { flex: 1; }
+.kids-journal-meta { color: #52715f; }
+.kids-journal-text { color: #4c5949; }
+.kids-journal-actions { justify-content: center; flex: 0 0 auto; margin-block: auto; padding-block: 1.25rem; }
+.kids-journal-action { position: relative; min-height: 46px; padding: .55rem 1.05rem; gap: .55rem; border: 1px solid #a98b53; border-radius: .35rem 1rem .35rem 1rem; font-family: var(--font-reading), Georgia, serif; font-size: 1.05rem; font-weight: 600; letter-spacing: .02em; box-shadow: inset 0 0 0 3px #fff9ed99, 0 3px 0 #8e744c55, 0 7px 14px #6a59301a; transition: background-color 180ms, box-shadow 180ms, transform 180ms; }
+.kids-journal-action svg { width: 1.1rem; height: 1.1rem; stroke-width: 1.7; }
+.kids-journal-action-read { background: #eee1bd; color: #294c38; }
+.kids-journal-action-read:hover { background: #e3d09f; color: #203e2d; }
+.kids-journal-action-listen { background: #e4ece4; color: #315a58; }
+.kids-journal-action-listen:hover, .kids-journal-action-listen[aria-pressed="true"] { background: #c9ded2; color: #234b48; }
+.kids-world.kids-journal .kids-journal-action:focus-visible,
+.kids-world.kids-journal .kids-journal-close:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    box-shadow: inset 0 0 0 2px #fff9ed, 0 0 0 3px #795b29, 0 0 0 6px #f4dfaa, 0 4px 12px #664b263b;
+}
+.kids-world.kids-journal .kids-journal-action:focus-visible { transform: translateY(-2px); }
+.kids-world.kids-journal .kids-journal-close:focus-visible { background: #f3e4bd; color: #274633; }
+.kids-journal-story-footer { display: flex; flex-direction: column; align-items: flex-end; gap: .65rem; width: 100%; margin-top: 0; padding-top: 1rem; color: color-mix(in srgb, #927c52, #4a351f calc(var(--journal-night, 0) * 100%)); font-family: var(--font-reading), Georgia, serif; font-size: .8rem; font-style: italic; text-align: right; }
+.kids-journal-trail { display: flex; align-items: center; gap: .45rem; color: #b79a60; font-style: normal; }
+.kids-journal-trail i { width: 2rem; border-top: 1px dashed #c2ac7e; }
+.kids-journal-trail svg { width: 2rem; height: 2rem; stroke-width: 1; }
 
 @media (max-width: 640px) {
-    .kids-world.kids-journal { grid-template-columns: 1fr; width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1.2rem; }
-    .kids-journal-cover-page { padding: 2rem 1.25rem 1.5rem; gap: 1rem; box-shadow: none; }
+    .kids-world.kids-journal { max-width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); border-radius: .8rem; }
+    .kids-journal-cover-page { padding: .7rem .6rem; gap: .4rem; }
+    .kids-journal-cover-page::before { inset: .4rem; }
     .kids-journal-cover-page .kids-journal-eyebrow { padding-right: 2rem; }
-    .kids-journal-cover { width: 9rem; }
-    .kids-journal-cover img { max-height: 13rem; }
+    .kids-journal-cover-page .kids-journal-signature { padding-right: 0; font-size: .55rem; }
+    .kids-journal-cover { width: min(85%, 9rem); padding: .25rem; border-radius: .65rem; }
+    .kids-journal-cover img { max-height: 19vh; }
     .kids-journal-note { display: none; }
-    .kids-journal-story-page { padding: 1.5rem; border-left: 0; border-top: 1px solid #d6c5a0; }
-    .kids-journal-actions > * { flex: 1 1 auto; }
+    .kids-journal-cover-caption { display: none; }
+    .kids-journal-story-page { padding: 2.7rem .5rem .6rem; gap: .4rem; }
+    .kids-journal-title { font-size: 1.2rem; }
+    .kids-journal-story-label { font-size: .6rem; }
+    .kids-journal-meta { font-size: .75rem; }
+    .kids-journal-actions { margin-block: auto; padding-block: .5rem; gap: .3rem; }
+    .kids-journal-action { min-height: 36px; padding: .35rem .4rem; gap: .3rem; font-size: .85rem; }
+    .kids-journal-action svg { width: .9rem; height: .9rem; }
+    .kids-journal-story-footer { display: none; }
+    .kids-journal-actions > * { flex: 0 1 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .kids-journal-action { transition: none; }
+}
+
+@media (forced-colors: active) {
+    .kids-world.kids-journal :focus-visible,
+    .kids-world.kids-journal .kids-journal-action:focus-visible,
+    .kids-world.kids-journal .kids-journal-close:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
 }

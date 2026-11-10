@@ -46,16 +46,19 @@
 
 .atlas-skip {
     position: fixed;
-    left: 1rem;
+    left: clamp(1rem, 3vw, 2.5rem);
     top: -10rem;
     z-index: 100;
-    padding: 1rem;
-    background: white;
-    border-radius: 1rem;
+    padding: .65rem .9rem;
+    border: 1px solid #a78a54;
+    background: #fff9eb;
+    color: #28473d;
+    border-radius: .65rem;
+    box-shadow: 0 3px 12px #3e342d38;
 }
 
 .atlas-skip:focus {
-    top: 1rem;
+    top: 3.75rem;
 }
 
 .atlas-topbar {
@@ -494,8 +497,7 @@
     color: #28473d;
 }
 
-/* Each book is "placed" in the scene: a contact shadow on the ground, light that follows day and night,
- * and a title that sits directly on the painting with a soft halo instead of a box. */
+/* Each book follows the day and night light, with its title placed directly on the painting. */
 .atlas-book {
     --book-night: var(--night-opacity, 0);
     --book-ink: color-mix(in srgb, #24443a calc((1 - var(--book-night)) * 100%), #fff1d6);
@@ -534,28 +536,14 @@
     height: auto;
     object-fit: contain;
     border-radius: .15rem .55rem .55rem .15rem;
-    /* Page edges dim with the light (a bright edge in a dark scene reads as a glow), plus a tight cast shadow. */
+    /* Page edges dim with the light, so they do not glow in the night scene. */
     --page-edge: color-mix(in srgb, #fffdf4 calc((1 - var(--night-opacity, 0)) * 100%), #b9b199);
     box-shadow:
         3px 0 0 -1px var(--page-edge),
-        5px 0 0 -2px color-mix(in srgb, var(--page-edge) 65%, transparent),
-        0 9px 12px -7px rgb(18 26 18 / calc(.35 + var(--night-opacity, 0) * .3));
+        5px 0 0 -2px color-mix(in srgb, var(--page-edge) 65%, transparent);
     filter:
         brightness(calc(1 - var(--night-opacity, 0) * .16))
         saturate(calc(.96 - var(--night-opacity, 0) * .06));
-}
-
-.atlas-book-ground {
-    position: absolute;
-    left: 6%;
-    right: 2%;
-    bottom: -.55rem;
-    height: 1.1rem;
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 50% 40%, rgb(40 52 28 / calc(.5 + var(--night-opacity, 0) * .2)), transparent 70%);
-    filter: blur(2.5px);
-    transition: transform .35s ease, opacity .35s ease;
-    pointer-events: none;
 }
 
 .atlas-book:hover .atlas-book-cover,
@@ -563,10 +551,43 @@
     transform: translateY(-12px) rotate(0);
 }
 
-.atlas-book:hover .atlas-book-ground,
-.atlas-book:focus-visible .atlas-book-ground {
-    transform: scale(.82);
-    opacity: .7;
+/* Keyboard selection is marked like a destination in Cornelio's atlas. */
+.kids-atlas .atlas-book:focus-visible,
+.kids-atlas .atlas-cornelio:focus-visible { outline: 2px solid transparent; outline-offset: 4px; }
+.kids-atlas .atlas-book:focus-visible .atlas-cover-inner img {
+    box-shadow: 0 0 0 3px #fff2c9, 0 0 0 6px #765322, 0 9px 24px #283b2b80;
+}
+.kids-atlas .atlas-book:focus-visible .atlas-book-title {
+    text-decoration: underline;
+    text-decoration-color: #9b6927;
+    text-decoration-thickness: 3px;
+    text-underline-offset: .3em;
+}
+.kids-atlas .atlas-book:focus-visible .atlas-book-stage::after,
+.kids-atlas .atlas-cornelio:focus-visible::after {
+    content: '✦';
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 2px solid #fff2c9;
+    border-radius: 50%;
+    background: #765322;
+    color: #fff8df;
+    font-size: .9rem;
+    box-shadow: 0 2px 7px #29200f80;
+    pointer-events: none;
+}
+.kids-atlas .atlas-book:focus-visible .atlas-book-stage::after { top: -.65rem; right: -.65rem; }
+.kids-atlas .atlas-cornelio { position: relative; }
+.kids-atlas .atlas-cornelio:focus-visible::after { top: 12%; right: 8%; }
+.kids-atlas .atlas-cornelio:focus-visible .atlas-character { filter: drop-shadow(0 0 2px #fff3c9) drop-shadow(0 0 5px #704c1f) drop-shadow(0 10px 9px #483e2466); }
+
+@media (forced-colors: active) {
+    .kids-atlas .atlas-book:focus-visible,
+    .kids-atlas .atlas-cornelio:focus-visible { outline: 3px solid Highlight; outline-offset: 4px; }
 }
 
 /* Cartographic label: the name of the place, in italic serif ink with a fine rule and a star,
@@ -628,7 +649,7 @@
     align-items: flex-start;
     gap: .36rem;
     transform-origin: 50% 0;
-    filter: drop-shadow(1px 3px 2.5px #0c140e59) drop-shadow(0 0 1px #0c140e40);
+    filter: drop-shadow(0 0 1px #fff1c9) drop-shadow(1px 3px 2.5px #0c140e80);
     pointer-events: none;
     /* Unroll down the cover when it appears. */
     animation: atlas-ribbon-out .8s .25s cubic-bezier(.3,1.35,.5,1) both;
@@ -648,7 +669,7 @@
     --rib-light: #58ad82;
     position: relative;
     display: block;
-    width: 1.1rem;
+    width: 1.2rem;
     height: 3.4rem;
     /* Rounded bend over the edge (border-radius) and swallow-tail tip (clip-path). */
     border-radius: .55rem .55rem 0 0 / .5rem .5rem 0 0;
@@ -669,11 +690,11 @@
     content: '';
     position: absolute;
     inset: .75rem 3px .35rem;
-    border-inline: 1px dashed #ffffff4d;
+    border-inline: 1px dashed #fff3cf99;
 }
 
-.atlas-ribbon-read { --rib-dark: #2a6a4d; --rib-light: #5cb287; --tilt: -1.2deg; height: 3.5rem; }
-.atlas-ribbon-listen { --rib-dark: #2b6593; --rib-light: #5fa7d6; --tilt: 1.8deg; height: 3rem; animation-delay: -2.8s; }
+.atlas-ribbon-read { --rib-dark: #8b2632; --rib-light: #e66a65; --tilt: -1.2deg; height: 3.5rem; }
+.atlas-ribbon-listen { --rib-dark: #b87908; --rib-light: #ffe65a; --tilt: 1.8deg; height: 3rem; animation-delay: -2.8s; }
 
 @keyframes atlas-ribbon-out {
     from { transform: scaleY(.15); opacity: 0; }
@@ -720,6 +741,10 @@
 }
 
 .atlas-legend .atlas-ribbon::before { display: none; }
+.atlas-legend .atlas-ribbon-listen {
+    background: linear-gradient(135deg, #ffdc67, #efc039 55%, #d99f1c);
+    box-shadow: inset 1px 0 #d2a02c, inset -1px 0 #a97016;
+}
 
 .atlas-message {
     display: flex;
@@ -1201,7 +1226,7 @@
     }
 
     .atlas-ribbon {
-        width: .9rem;
+        width: 1rem;
         height: 2.5rem;
     }
 

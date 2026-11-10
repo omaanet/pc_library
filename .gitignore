@@ -70,6 +70,7 @@ reports/
 .devin
 .vercel
 .playwright-cli
+.playwright-mcp
 # Runtime preview assets: provision and back up separately.
 /public/previews/*
 !/public/previews/.gitkeep

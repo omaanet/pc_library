@@ -37,6 +37,7 @@ export function KidsLibrary() {
     const [paused, setPaused] = useState(false);
     const returnFocus = useRef<HTMLElement | null>(null);
     const openingAuth = useRef(false);
+    const bookElements = useRef(new Map<Book['id'], HTMLButtonElement>());
     const { books, isLoading, isInitialLoad, error, retry } = useBookData({
         genre: KIDS_GENRE,
         displayPreviews: SITE_CONFIG.DISPLAY_PREVIEWS.NON_PREVIEW_ONLY,
@@ -131,7 +132,7 @@ export function KidsLibrary() {
                                     const kindLabel = canRead && canListen ? 'da leggere e da ascoltare' : canListen ? 'da ascoltare' : 'da leggere';
                                     return (
                                         <li key={book.id} className="atlas-stop" style={{ '--book-tilt': `${[-4, 3, -2, 4][index % 4]}deg` } as CSSProperties}>
-                                            <button type="button" className="atlas-book" onClick={() => selectBook(book)} aria-label={`Scopri: ${book.title} (${kindLabel})`}>
+                                            <button ref={element => { if (element) bookElements.current.set(book.id, element); else bookElements.current.delete(book.id); }} type="button" className="atlas-book" onClick={() => selectBook(book)} aria-label={`Scopri: ${book.title} (${kindLabel})`}>
                                                 <span className="atlas-book-stage">
                                                     <span className="atlas-book-cover">
                                                         <BookCoverPresentation
@@ -143,8 +144,7 @@ export function KidsLibrary() {
                                                             showBadges={false}
                                                             className="atlas-cover-inner"
                                                             imageClassName="h-auto w-full"
-                                                            /* Bookmark ribbons slide out from between the pages once the cover is there:
-                                                             * green = to read, blue = to listen (see the legend above). */
+                                                            /* Bookmark ribbons identify reading and listening (see the legend above). */
                                                             overlay={(
                                                                 <span className="atlas-ribbons" aria-hidden="true">
                                                                     {canRead && <span className="atlas-ribbon atlas-ribbon-read" />}
@@ -153,7 +153,6 @@ export function KidsLibrary() {
                                                             )}
                                                         />
                                                     </span>
-                                                    <span className="atlas-book-ground" aria-hidden="true" />
                                                 </span>
                                                 <span className="atlas-book-title">{book.title}</span>
                                             </button>
@@ -165,7 +164,7 @@ export function KidsLibrary() {
                     </div>
                     <footer className="atlas-footer"><span aria-hidden="true">✦</span><p>Ogni storia è un piccolo viaggio.<br /><strong>Il prossimo comincia con te.</strong></p><span aria-hidden="true">✦</span></footer>
                 </section>
-                {selected && <KidsBookStage book={selected} isAuthenticated={isAuthenticated} onClose={() => setSelected(null)} onLogin={openAuth} onCloseAutoFocus={restoreFocus} />}
+                {selected && <KidsBookStage book={selected} source={bookElements.current.get(selected.id) ?? null} night={night} isAuthenticated={isAuthenticated} onClose={() => setSelected(null)} onLogin={openAuth} onCloseAutoFocus={restoreFocus} />}
                 <AuthModal open={authOpen} onOpenChange={open => { setAuthOpen(open); if (!open) requestAnimationFrame(() => returnFocus.current?.focus()); }} contentClassName="kids-auth-modal" overlayClassName="kids-auth-overlay" />
             </main>
         </>
