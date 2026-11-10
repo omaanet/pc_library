@@ -400,6 +400,24 @@
     outline-offset: 0;
 }
 
+/* Focus is shown by the underline itself, not by a box around the field. */
+.kids-atlas .atlas-search input:focus-visible {
+    outline: none;
+}
+
+.atlas-search {
+    transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+
+/* Same accent pair as the title highlight: deep terracotta by day, lantern gold at night,
+ * blended continuously with the day/night slider so the line stays visible on both skies. */
+.atlas-search:focus-within {
+    --atlas-focus: color-mix(in srgb, #9d4a32 calc((1 - var(--night-opacity, 0)) * 100%), #ffd398);
+    border-bottom-color: var(--atlas-focus);
+    box-shadow: 0 1px 0 var(--atlas-focus);
+    color: var(--atlas-focus);
+}
+
 .atlas-search input::placeholder {
     color: #69745c;
     opacity: 1;
