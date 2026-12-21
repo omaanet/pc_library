@@ -10,6 +10,8 @@ import { getBookAccessSettings } from '@/lib/db/queries/book-access-settings';
 import { DEFAULT_BOOK_ACCESS_SETTINGS } from '@/config/book-access';
 import { getBookDialogTemplate } from '@/lib/db/queries/book-dialog-template';
 import { DEFAULT_BOOK_DIALOG_TEMPLATE } from '@/config/book-dialog-template';
+import { getKidsLibraryEnabled } from '@/lib/db/queries/kids-library-setting';
+import { DEFAULT_KIDS_LIBRARY_ENABLED } from '@/config/kids';
 import '@/styles/globals.css';
 
 export { metadata };
@@ -28,10 +30,11 @@ export default async function RootLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const [initialUser, initialBookAccessSettings, initialBookDialogTemplate] = await Promise.all([
+    const [initialUser, initialBookAccessSettings, initialBookDialogTemplate, initialKidsLibraryEnabled] = await Promise.all([
         getCurrentSessionUser(),
         getBookAccessSettings().catch(() => DEFAULT_BOOK_ACCESS_SETTINGS),
         getBookDialogTemplate().catch(() => DEFAULT_BOOK_DIALOG_TEMPLATE),
+        getKidsLibraryEnabled().catch(() => DEFAULT_KIDS_LIBRARY_ENABLED),
     ]);
 
     return (
@@ -52,6 +55,7 @@ export default async function RootLayout({
                     initialUser={initialUser}
                     initialBookAccessSettings={initialBookAccessSettings}
                     initialBookDialogTemplate={initialBookDialogTemplate}
+                    initialKidsLibraryEnabled={initialKidsLibraryEnabled}
                 >
                     <div className="relative min-h-screen flex flex-col">
                         {children}

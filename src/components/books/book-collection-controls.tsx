@@ -3,6 +3,7 @@ import { KidsPortal } from '@/components/kids/kids-portal';
 import { BookWithSign } from '@/components/shared/book-with-sign';
 import { QuillStage } from '@/components/mascots/quill-stage';
 import { usePreviewBooks } from '@/hooks/use-preview-books';
+import { useKidsLibrary } from '@/context/kids-library-context';
 
 /**
  * Header controls for the book collection displaying the library title and icon.
@@ -14,6 +15,7 @@ import { usePreviewBooks } from '@/hooks/use-preview-books';
  */
 export function BookCollectionControls() {
     const { previews } = usePreviewBooks();
+    const { enabled: kidsLibraryEnabled } = useKidsLibrary();
 
     return (
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-4 sm:gap-x-4 xl:flex xl:justify-between">
@@ -52,9 +54,11 @@ export function BookCollectionControls() {
                 targetId="@#book-1760914128273"
             />
 
-            <div className="col-span-2 min-w-0 md:col-span-1 md:w-[21rem] lg:w-[23rem] xl:shrink-0">
-                <KidsPortal />
-            </div>
+            {kidsLibraryEnabled && (
+                <div className="col-span-2 min-w-0 md:col-span-1 md:w-[21rem] lg:w-[23rem] xl:shrink-0">
+                    <KidsPortal />
+                </div>
+            )}
         </div>
     );
 }

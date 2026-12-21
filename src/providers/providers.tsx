@@ -11,28 +11,33 @@ import { BookAccessProvider } from '@/context/book-access-context';
 import type { BookAccessSettings } from '@/config/book-access';
 import { BookDialogTemplateProvider } from '@/context/book-dialog-template-context';
 import type { BookDialogTemplate } from '@/config/book-dialog-template';
+import { KidsLibraryProvider } from '@/context/kids-library-context';
 
 export function Providers({
     children,
     initialUser,
     initialBookAccessSettings,
     initialBookDialogTemplate,
+    initialKidsLibraryEnabled,
 }: {
     children: React.ReactNode;
     initialUser: User | null;
     initialBookAccessSettings: BookAccessSettings;
     initialBookDialogTemplate: BookDialogTemplate;
+    initialKidsLibraryEnabled: boolean;
 }) {
     return (
         <QueryProvider>
             <AuthProvider initialUser={initialUser}>
                 <BookAccessProvider initialSettings={initialBookAccessSettings}>
                     <BookDialogTemplateProvider initialTemplate={initialBookDialogTemplate}>
-                        <UserPreferencesProvider>
-                            <LibraryProvider>
-                                {children}
-                            </LibraryProvider>
-                        </UserPreferencesProvider>
+                        <KidsLibraryProvider initialEnabled={initialKidsLibraryEnabled}>
+                            <UserPreferencesProvider>
+                                <LibraryProvider>
+                                    {children}
+                                </LibraryProvider>
+                            </UserPreferencesProvider>
+                        </KidsLibraryProvider>
                     </BookDialogTemplateProvider>
                 </BookAccessProvider>
             </AuthProvider>

@@ -4,6 +4,9 @@ import type { BookGenre } from '@/lib/book-genres';
 /** Genre that places a book in the kids library (`/bambini`). */
 export const KIDS_GENRE: BookGenre = 'Racconti per bambini';
 
+/** Used when the `kids_library_enabled` site setting has never been saved. */
+export const DEFAULT_KIDS_LIBRARY_ENABLED = true;
+
 /** Optimized, transparent Cornelio Giramondo storybook illustration. */
 export const CORNELI_IMAGE = '/bambini/cornelio-giramondo.webp';
 
