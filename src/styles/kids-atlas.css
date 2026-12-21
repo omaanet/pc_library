@@ -390,8 +390,9 @@
     min-height: 36px;
     max-width: 15rem;
     padding: 0 .6rem;
-    border-bottom: 1px solid #aaa88b;
-    color: #65765a;
+    border-bottom: 1px solid #193e35;
+    color: #193e35;
+    filter: drop-shadow(0 0 3px #fff7e6) drop-shadow(0 0 3px #fff7e6);
 }
 
 .atlas-search input {
@@ -401,7 +402,7 @@
     background: transparent;
     border: 0;
     font-size: .8rem;
-    color: #28473d;
+    color: inherit;
     outline-offset: 0;
 }
 
@@ -414,17 +415,16 @@
     transition: border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
 }
 
-/* Same accent pair as the title highlight: deep terracotta by day, lantern gold at night,
- * blended continuously with the day/night slider so the line stays visible on both skies. */
+/* Keep focus visible against the illustrated background. */
 .atlas-search:focus-within {
-    --atlas-focus: color-mix(in srgb, #9d4a32 calc((1 - var(--night-opacity, 0)) * 100%), #ffd398);
+    --atlas-focus: #702d1c;
     border-bottom-color: var(--atlas-focus);
     box-shadow: 0 1px 0 var(--atlas-focus);
     color: var(--atlas-focus);
 }
 
 .atlas-search input::placeholder {
-    color: #69745c;
+    color: inherit;
     opacity: 1;
 }
 
@@ -815,7 +815,8 @@
     animation-play-state: paused !important;
 }
 
-.atlas-light-toggle {
+.atlas-light-toggle,
+.atlas-background-toggle {
     display: grid;
     place-items: center;
     width: 36px;
@@ -830,12 +831,14 @@
 }
 
 .atlas-light-toggle:hover,
-.atlas-motion-control:hover {
+.atlas-motion-control:hover,
+.atlas-background-toggle:hover {
     background: #fff8e575;
 }
 
 .atlas-light-toggle svg,
-.atlas-motion-control svg {
+.atlas-motion-control svg,
+.atlas-background-toggle svg {
     width: 20px;
     height: 20px;
     stroke-width: 1.5;
@@ -873,6 +876,68 @@
     background-image: url('/bambini/atlas-world-night.webp');
     opacity: var(--night-opacity,0);
     transition: opacity 180ms linear;
+}
+
+.kids-atlas[data-library-background='true'] .atlas-environment-day {
+    background-image: url('/kids/library/light.png');
+    filter: none;
+}
+
+.kids-atlas[data-library-background='true'] .atlas-environment-night {
+    background-image: url('/kids/library/dark.png');
+}
+
+/* A soft halo follows the lettering while leaving the illustration visible. */
+.kids-atlas .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
+    color: #173c31;
+    text-shadow: 0 1px 2px #fff9e9, 0 0 5px #fff9e9, 0 0 8px #fff9e9;
+}
+
+.kids-atlas .atlas-welcome-copy h1 em { color: #853d28; }
+.kids-atlas .atlas-welcome-copy h1 > span,
+.kids-atlas .atlas-welcome-copy .atlas-eyebrow > span { color: #704911; }
+
+.kids-atlas[data-library-background='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
+    text-shadow: 0 1px 2px #fff0cc, 0 0 5px #fff0cc, 0 0 8px #fff0cc;
+}
+
+.kids-atlas[data-night='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
+    color: #fff5dc;
+    text-shadow: 0 1px 2px #081729, 0 0 5px #081729, 0 0 8px #081729;
+}
+
+.kids-atlas[data-night='true'] .atlas-welcome-copy h1 em,
+.kids-atlas[data-night='true'] .atlas-welcome-copy h1 > span,
+.kids-atlas[data-night='true'] .atlas-welcome-copy .atlas-eyebrow > span { color: #ffdb9e; }
+
+.kids-atlas[data-night='true'][data-library-background='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
+    text-shadow: 0 1px 2px #201008, 0 0 5px #201008, 0 0 8px #201008;
+}
+
+.kids-atlas[data-library-background='true'] .atlas-search {
+    color: #173c31;
+    border-bottom-color: #173c31;
+    filter: drop-shadow(0 0 3px #fff1d0) drop-shadow(0 0 3px #fff1d0);
+}
+
+.kids-atlas[data-night='true'] .atlas-search {
+    color: #fff4d8;
+    border-bottom-color: #fff0c8;
+    filter: drop-shadow(0 0 3px #081729) drop-shadow(0 0 3px #081729);
+}
+
+.kids-atlas[data-night='true'][data-library-background='true'] .atlas-search {
+    color: #fff3d5;
+    border-bottom-color: #ffe1ab;
+    filter: drop-shadow(0 0 3px #201008) drop-shadow(0 0 3px #201008);
+}
+
+.kids-atlas[data-night='true'] .atlas-search:focus-within {
+    --atlas-focus: #ffe1a0;
+}
+
+@media (max-width: 360px) {
+    .atlas-home span { display: none; }
 }
 
 .atlas-environment-haze {

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { BookOpen, Compass, Headphones, Home, Pause, Play, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { BookOpen, Compass, Headphones, Home, Images, Pause, Play, RefreshCw, Search, Sparkles } from 'lucide-react';
 import type { Book } from '@/types';
 import { useBookData } from '@/hooks/use-book-data';
 import { useAuth } from '@/context/auth-context';
@@ -35,6 +35,7 @@ export function KidsLibrary() {
     const [lineIndex, setLineIndex] = useState(0);
     const [night, setNight] = useState(0);
     const [paused, setPaused] = useState(false);
+    const [libraryBackground, setLibraryBackground] = useState(false);
     const returnFocus = useRef<HTMLElement | null>(null);
     const openingAuth = useRef(false);
     const bookElements = useRef(new Map<Book['id'], HTMLButtonElement>());
@@ -70,11 +71,11 @@ export function KidsLibrary() {
     return (
         <>
             <RootNav profileOnly isAuthenticated={isAuthenticated} onAuthClick={() => { returnFocus.current = document.activeElement as HTMLElement; setAuthOpen(true); }} />
-            <main className="kids-world kids-atlas" data-night={night > 0.5} data-paused={paused} style={{ '--night-opacity': night } as CSSProperties}>
+            <main className="kids-world kids-atlas" data-night={night > 0.5} data-paused={paused} data-library-background={libraryBackground} style={{ '--night-opacity': night } as CSSProperties}>
                 <div className="atlas-environment" aria-hidden="true">
                     <div className="atlas-environment-day" />
                     <div className="atlas-environment-night" />
-                    <KidsLivingScenery paused={paused} />
+                    {!libraryBackground && <KidsLivingScenery paused={paused} />}
                     <div className="atlas-environment-haze" />
                     <span className="atlas-cloudlet atlas-cloudlet-one" /><span className="atlas-cloudlet atlas-cloudlet-two" />
                     <div className="atlas-fireflies">{Array.from({ length: 9 }, (_, i) => <span key={i} style={{ left: `${8 + i * 10}%`, top: `${25 + (i * 13) % 65}%`, animationDelay: `${-i * 2.1}s` }} />)}</div>
@@ -101,6 +102,7 @@ export function KidsLibrary() {
                 <div className="atlas-scene-controls">
                     <KidsLibraryAtmosphere onLightChange={setNight} paused={paused} />
                     <button className="atlas-motion-control" type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} aria-label={paused ? 'Riprendi la magia' : 'Pausa la magia'} title={paused ? 'Riprendi la magia' : 'Pausa la magia'}>{paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}</button>
+                    <button className="atlas-background-toggle" type="button" onClick={() => setLibraryBackground(value => !value)} aria-pressed={libraryBackground} aria-label="Sfondo della biblioteca" title={libraryBackground ? 'Mostra la mappa' : 'Mostra la biblioteca'}><Images aria-hidden="true" /></button>
                 </div>
                 <section id="atlas-stories" className="atlas-stories" aria-label="I racconti" aria-busy={isLoading || isInitialLoad}>
                     <div className="atlas-tools">
