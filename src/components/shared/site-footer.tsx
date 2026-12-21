@@ -17,7 +17,7 @@ export function SiteFooter({ decoration, emphasizeNames = false, className }: Si
                     'container mx-auto flex flex-col items-center gap-2 px-4 text-sm leading-relaxed text-muted-foreground md:min-h-14 md:flex-row md:gap-4'
                 )}
             >
-                <p className="text-center md:shrink-0 md:whitespace-nowrap md:text-left md:text-xs lg:text-sm">
+                <p className="text-center md:min-w-0 md:text-left md:text-xs lg:text-sm xl:shrink-0 xl:whitespace-nowrap">
                     <CopyrightFooter lang="it" detailed emphasizeNames={emphasizeNames} />
                 </p>
 
