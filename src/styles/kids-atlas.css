@@ -307,7 +307,8 @@
     align-items: center;
     position: fixed;
     top: .6rem;
-    left: 50%;
+    /* While a dialog locks scrolling the scrollbar disappears: keep centring on the page, not the wider viewport. */
+    left: calc(50% - var(--removed-body-scroll-bar-size, 0px) / 2);
     transform: translateX(-50%);
     z-index: 50;
     padding: 0;
@@ -497,9 +498,14 @@
     color: #28473d;
 }
 
+/* Lettering on the painting never blends through grey at dusk: its ink flips from dark to light
+ * with data-night, like the heading, while the scenery itself keeps fading continuously. */
+.kids-atlas { --ink-night: 0; }
+.kids-atlas[data-night='true'] { --ink-night: 1; }
+
 /* Each book follows the day and night light, with its title placed directly on the painting. */
 .atlas-book {
-    --book-night: var(--night-opacity, 0);
+    --book-night: var(--ink-night, 0);
     --book-ink: color-mix(in srgb, #24443a calc((1 - var(--book-night)) * 100%), #fff1d6);
     --book-halo: color-mix(in srgb, #fff9eb calc((1 - var(--book-night)) * 100%), #0e1a2c);
     position: relative;
@@ -606,6 +612,7 @@
     line-height: 1.2;
     text-align: center;
     color: var(--book-ink);
+    transition: color .4s, text-shadow .4s;
     text-shadow: 0 0 4px var(--book-halo), 0 0 9px var(--book-halo), 0 0 14px var(--book-halo);
     /* The label hangs from the book: it leans with it and lifts with it. The pivot is the point
      * where the cover meets the ground, which sits one title-margin above the label. */
@@ -725,8 +732,9 @@
     font-family: var(--font-reading), Georgia, serif;
     font-size: .85rem;
     font-style: italic;
-    color: color-mix(in srgb, #3f5a4b calc((1 - var(--night-opacity, 0)) * 100%), #f3e6c8);
-    text-shadow: 0 0 5px color-mix(in srgb, #fff9eb calc((1 - var(--night-opacity, 0)) * 100%), #0e1a2c), 0 0 10px color-mix(in srgb, #fff9eb calc((1 - var(--night-opacity, 0)) * 100%), #0e1a2c);
+    color: color-mix(in srgb, #3f5a4b calc((1 - var(--ink-night, 0)) * 100%), #f3e6c8);
+    text-shadow: 0 0 5px color-mix(in srgb, #fff9eb calc((1 - var(--ink-night, 0)) * 100%), #0e1a2c), 0 0 10px color-mix(in srgb, #fff9eb calc((1 - var(--ink-night, 0)) * 100%), #0e1a2c);
+    transition: color .4s, text-shadow .4s;
 }
 
 .atlas-legend span { display: inline-flex; align-items: center; gap: .45rem; }
@@ -774,40 +782,8 @@
     margin-top: .5rem;
 }
 
-.atlas-footer {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-    padding: 2rem 1rem 3.5rem;
-    text-align: center;
-    /* Dark ink by day, soft moonlit ink at night. */
-    color: color-mix(in srgb, #4f5d44 calc((1 - var(--night-opacity, 0)) * 100%), #e4ecdf);
-    font-size: .85rem;
-    line-height: 1.7;
-}
-
-/* A gentle light pool behind the text: light by day, nearly gone at night, no hard top edge. */
-.atlas-footer::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(ellipse,#fff9eb73,transparent 75%);
-    opacity: calc(1 - var(--night-opacity, 0) * .9);
-    transition: opacity 180ms linear;
-    pointer-events: none;
-}
-
-.atlas-footer > span {
-    color: #b59b62;
-}
-
-.atlas-footer strong {
-    font-weight: 500;
-}
+/* Breathing room below the last row of books, now that nothing follows it. */
+.atlas-map { margin-bottom: 2rem; }
 
 .kids-atlas[data-paused='true'] *,
 .kids-atlas[data-paused='true'] *::before,
@@ -815,8 +791,7 @@
     animation-play-state: paused !important;
 }
 
-.atlas-light-toggle,
-.atlas-background-toggle {
+.atlas-light-toggle {
     display: grid;
     place-items: center;
     width: 36px;
@@ -831,14 +806,12 @@
 }
 
 .atlas-light-toggle:hover,
-.atlas-motion-control:hover,
-.atlas-background-toggle:hover {
+.atlas-motion-control:hover {
     background: #fff8e575;
 }
 
 .atlas-light-toggle svg,
-.atlas-motion-control svg,
-.atlas-background-toggle svg {
+.atlas-motion-control svg {
     width: 20px;
     height: 20px;
     stroke-width: 1.5;
@@ -847,6 +820,9 @@
 .atlas-environment {
     position: fixed;
     inset: 0;
+    /* Radix dialogs hide the scrollbar and publish its width: holding the scene to the same box
+     * stops the painting from rescaling (and the page from jumping) when a book opens or closes. */
+    right: var(--removed-body-scroll-bar-size, 0px);
     z-index: -3;
     pointer-events: none;
     overflow: hidden;
@@ -878,13 +854,15 @@
     transition: opacity 180ms linear;
 }
 
-.kids-atlas[data-library-background='true'] .atlas-environment-day {
-    background-image: url('/kids/library/light.png');
-    filter: none;
-}
-
-.kids-atlas[data-library-background='true'] .atlas-environment-night {
+/* Cornelio's attic covers the map, its clouds and its moving patches in deep night. */
+.atlas-environment-attic {
+    position: absolute;
+    inset: -1%;
+    background-size: cover;
+    background-position: center;
     background-image: url('/kids/library/dark.png');
+    opacity: var(--attic-opacity, 0);
+    transition: opacity 180ms linear;
 }
 
 /* A soft halo follows the lettering while leaving the illustration visible. */
@@ -897,10 +875,6 @@
 .kids-atlas .atlas-welcome-copy h1 > span,
 .kids-atlas .atlas-welcome-copy .atlas-eyebrow > span { color: #704911; }
 
-.kids-atlas[data-library-background='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
-    text-shadow: 0 1px 2px #fff0cc, 0 0 5px #fff0cc, 0 0 8px #fff0cc;
-}
-
 .kids-atlas[data-night='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
     color: #fff5dc;
     text-shadow: 0 1px 2px #081729, 0 0 5px #081729, 0 0 8px #081729;
@@ -910,14 +884,8 @@
 .kids-atlas[data-night='true'] .atlas-welcome-copy h1 > span,
 .kids-atlas[data-night='true'] .atlas-welcome-copy .atlas-eyebrow > span { color: #ffdb9e; }
 
-.kids-atlas[data-night='true'][data-library-background='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
+.kids-atlas[data-night='true'][data-attic='true'] .atlas-welcome-copy :is(h1, .atlas-eyebrow, .atlas-intro) {
     text-shadow: 0 1px 2px #201008, 0 0 5px #201008, 0 0 8px #201008;
-}
-
-.kids-atlas[data-library-background='true'] .atlas-search {
-    color: #173c31;
-    border-bottom-color: #173c31;
-    filter: drop-shadow(0 0 3px #fff1d0) drop-shadow(0 0 3px #fff1d0);
 }
 
 .kids-atlas[data-night='true'] .atlas-search {
@@ -926,7 +894,7 @@
     filter: drop-shadow(0 0 3px #081729) drop-shadow(0 0 3px #081729);
 }
 
-.kids-atlas[data-night='true'][data-library-background='true'] .atlas-search {
+.kids-atlas[data-night='true'][data-attic='true'] .atlas-search {
     color: #fff3d5;
     border-bottom-color: #ffe1ab;
     filter: drop-shadow(0 0 3px #201008) drop-shadow(0 0 3px #201008);
@@ -1300,17 +1268,13 @@
         font-size: .8rem;
     }
 
-            .atlas-footer {
-        gap: 1rem;
-        font-size: .8rem;
-    }
-
     .atlas-home svg {
         width: 18px;
     }
 
     .atlas-environment-day,
-    .atlas-environment-night {
+    .atlas-environment-night,
+    .atlas-environment-attic {
         background-position: center;
     }
 
@@ -1411,7 +1375,8 @@
         scroll-behavior: auto !important;
     }
 
-    .atlas-environment-night {
+    .atlas-environment-night,
+    .atlas-environment-attic {
         transition: none;
     }
 

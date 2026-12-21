@@ -14,9 +14,24 @@ function nightAmount(minute: number) {
     return smooth((hour - 17) / 4);
 }
 
+/** How far Cornelio's attic has replaced the map: only in deep night, after the map has had its dusk. */
+function atticAmount(minute: number) {
+    const hour = minute / 60;
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    if (hour <= 4.5 || hour >= 22) return 1;
+    if (hour < 6) return 1 - smooth((hour - 4.5) / 1.5);
+    if (hour <= 20.5) return 0;
+    return smooth((hour - 20.5) / 1.5);
+}
+
 /** Continuous day/night lighting, with manual scrubbing and the original time journey. */
-export function KidsLibraryAtmosphere({ onLightChange, paused }: { onLightChange: (amount: number) => void; paused: boolean }) {
+export function KidsLibraryAtmosphere({ onLightChange, paused }: { onLightChange: (night: number, attic: number) => void; paused: boolean }) {
+    // Noon on the server and first paint; the real hour arrives after hydration.
     const [minute, setMinute] = useState(720);
+    useEffect(() => {
+        const now = new Date();
+        setMinute(now.getHours() * 60 + now.getMinutes());
+    }, []);
     const [playing, setPlaying] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
     useEffect(() => {
@@ -26,7 +41,7 @@ export function KidsLibraryAtmosphere({ onLightChange, paused }: { onLightChange
         query.addEventListener('change', update);
         return () => query.removeEventListener('change', update);
     }, []);
-    useEffect(() => { onLightChange(nightAmount(minute)); }, [minute, onLightChange]);
+    useEffect(() => { onLightChange(nightAmount(minute), atticAmount(minute)); }, [minute, onLightChange]);
     useEffect(() => {
         if (!playing || paused || reducedMotion) return;
         const timer = window.setInterval(() => setMinute(value => (value + 6) % 1440), 100);
