@@ -281,13 +281,14 @@
 
 .kids-reader-back svg { width: 1.6rem !important; height: 1.6rem !important; }
 
-/* ---------- Home entrance (horizontal torn slit with a panorama) ---------- */
+/* ---------- Home entrance (torn slit in the page, Cornelio leaning out) ---------- */
 
 .kids-strip {
     position: relative;
     display: block;
     width: 100%;
-    height: 4.75rem;
+    height: 5.5rem;
+    container-type: inline-size;
     text-decoration: none;
     transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -300,52 +301,68 @@
     animation: kids-strip-pulse 3.4s ease-in-out infinite;
 }
 
+/* Night sky borrowed from the lining of Cornelio's coat. */
 .kids-strip-scene {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    container-type: inline-size;
-    background: linear-gradient(180deg, hsl(226 58% 34%) 0%, hsl(258 50% 46%) 52%, hsl(330 62% 66%) 82%, hsl(30 90% 72%) 100%);
+    background:
+        radial-gradient(60% 90% at 78% 110%, hsl(330 70% 62% / 0.55), transparent 70%),
+        linear-gradient(180deg, hsl(228 62% 22%) 0%, hsl(232 58% 32%) 45%, hsl(258 50% 44%) 100%);
     clip-path: url(#kids-tear-clip);
 }
 
-.kids-strip-star { position: absolute; color: hsl(46 100% 98%); animation: kids-twinkle 3s ease-in-out infinite; }
-.kids-strip-star-a { top: 24%; left: 38%; width: 0.7rem; }
-.kids-strip-star-b { top: 52%; left: 62%; width: 0.5rem; animation-delay: -1s; }
-.kids-strip-star-c { top: 22%; left: 80%; width: 0.6rem; animation-delay: -2s; }
+.kids-strip-star { position: absolute; color: hsl(46 100% 90%); animation: kids-twinkle 3s ease-in-out infinite; }
+.kids-strip-star-a { top: 16%; left: 40%; width: 0.6rem; }
+.kids-strip-star-b { top: 66%; left: 58%; width: 0.45rem; animation-delay: -1s; }
+.kids-strip-star-c { top: 14%; left: 68%; width: 0.5rem; animation-delay: -2s; }
+.kids-strip-star-d { top: 70%; left: 30%; width: 0.4rem; animation-delay: -1.5s; }
 
-.kids-strip-cloud {
+.kids-strip-moon {
     position: absolute;
-    left: -30%;
-    height: 0.8rem;
-    width: 3rem;
-    border-radius: 999px;
-    background: hsl(0 0% 100% / 0.28);
-    box-shadow: 0.8rem -0.35rem 0 -0.1rem hsl(0 0% 100% / 0.28);
-    animation: kids-strip-drift 22s linear infinite;
+    top: 6%;
+    left: 62%;
+    width: 0.85rem;
+    color: hsl(46 100% 80%);
+    filter: drop-shadow(0 0 5px hsl(46 100% 70% / 0.8));
+    transform: rotate(-18deg);
 }
-.kids-strip-cloud-a { top: 16%; }
-.kids-strip-cloud-b { top: 40%; width: 2.2rem; animation-duration: 30s; animation-delay: -12s; opacity: 0.8; }
 
 .kids-strip-hill { position: absolute; left: -10%; right: -10%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-.kids-strip-hill-back { bottom: -35%; height: 70%; background: hsl(170 35% 30% / 0.8); }
-.kids-strip-hill-front { bottom: -50%; height: 70%; background: hsl(165 38% 22%); left: 20%; right: -30%; }
+.kids-strip-hill-back { bottom: -52%; height: 70%; background: hsl(170 35% 30% / 0.7); }
+.kids-strip-hill-front { bottom: -60%; height: 70%; background: hsl(165 38% 22%); left: 30%; right: -30%; }
+
+/* Cornelio stands in front of the paper edge: his head clears the tear, his coat fades into it. */
+.kids-strip-host {
+    position: absolute;
+    left: 0.35rem;
+    bottom: 0.5rem;
+    height: 6rem;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 98%), linear-gradient(90deg, transparent 2%, #000 16%);
+    mask-image: linear-gradient(180deg, #000 72%, transparent 98%), linear-gradient(90deg, transparent 2%, #000 16%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
 
 .kids-strip-corneli {
-    position: absolute;
-    bottom: 6%;
-    left: 0;
-    height: 2.4rem;
+    display: block;
+    height: 100%;
     width: auto;
-    animation: kids-strip-walk 16s linear infinite;
+    max-width: none;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 2px 3px hsl(230 60% 10% / 0.55));
+    animation: kids-strip-bob 4.5s ease-in-out infinite;
 }
 
 .kids-strip:hover,
 .kids-strip:focus-visible { transform: scale(1.03); }
 .kids-strip:hover .kids-strip-corneli,
-.kids-strip:focus-visible .kids-strip-corneli { animation-duration: 7s; }
+.kids-strip:focus-visible .kids-strip-corneli { animation: kids-strip-hello 0.9s ease-in-out infinite; }
 .kids-strip:hover .kids-strip-glow,
 .kids-strip:focus-visible .kids-strip-glow { animation: none; filter: drop-shadow(0 0 9px hsl(330 95% 78%)) drop-shadow(0 0 18px hsl(46 100% 66%)); }
+.kids-strip:hover .kids-strip-go,
+.kids-strip:focus-visible .kids-strip-go { transform: translateX(3px); }
 
 .kids-strip-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .kids-strip-edge-shadow { fill: none; stroke: hsl(215 45% 25% / 0.4); stroke-width: 7px; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform: translateY(1.5px); }
@@ -357,34 +374,61 @@
     inset: 0;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 0.5rem;
-    padding: 0 2.2rem 0 2.4rem;
+    padding: 0 1.6rem 0 7.1rem;
 }
+
+.kids-strip-text { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+
+.kids-strip-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: hsl(46 100% 78%);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px hsl(230 60% 12% / 0.9);
+}
+.kids-strip-eyebrow svg { width: 0.95rem; height: 0.95rem; flex: none; }
 
 .kids-strip-title {
     color: hsl(0 0% 100%);
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
     text-shadow: 0 1px 2px hsl(230 60% 15% / 0.9), 0 0 8px hsl(230 60% 15% / 0.7);
 }
 
-.kids-strip-cta {
+.kids-strip-go {
+    display: none;
     flex: none;
-    padding: 0.15rem 0.8rem;
-    border-radius: 1rem 1.2rem 0.9rem 1.3rem;
-    background: hsl(var(--kids-butter));
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: hsl(46 96% 76%);
     color: hsl(215 38% 22%);
-    font-size: 0.9rem;
-    font-weight: 600;
     box-shadow: 0 2px 0 hsl(38 70% 48%);
-    animation: kids-breach-nudge 2.8s ease-in-out infinite;
+    transition: transform 0.25s ease;
+}
+.kids-strip-go svg { width: 1.1rem; height: 1.1rem; }
+
+@container (min-width: 23rem) {
+    .kids-strip-go { display: grid; }
+    .kids-strip-label { padding-right: 2rem; }
 }
 
-@media (max-width: 400px) {
-    .kids-strip-title { font-size: 1.15rem; }
+@container (max-width: 20.5rem) {
+    .kids-strip-host { height: 5.2rem; left: 0.1rem; }
+    .kids-strip-label { padding-left: 5.9rem; padding-right: 1.1rem; }
+    .kids-strip-title { font-size: 1.2rem; }
+    .kids-strip-eyebrow { font-size: 0.6rem; letter-spacing: 0.06em; }
 }
 
 .kids-wipe {
@@ -400,12 +444,8 @@
 /* ---------- Home entrance motion ---------- */
 @keyframes kids-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 0.9; transform: scale(1.1); } }
 @keyframes kids-strip-pulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
-@keyframes kids-strip-drift { from { transform: translateX(0); } to { transform: translateX(520%); } }
-@keyframes kids-strip-walk {
-    0% { transform: translateX(-3rem); }
-    100% { transform: translateX(calc(100cqw + 1rem)); }
-}
-@keyframes kids-breach-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes kids-strip-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.2deg); } }
+@keyframes kids-strip-hello { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes kids-wipe { to { clip-path: circle(150vmax at var(--kids-wipe-x) var(--kids-wipe-y)); } }
 
 /* Radix supplies the removed scrollbar width while its menu locks scrolling. */
