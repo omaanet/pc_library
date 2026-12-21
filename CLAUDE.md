@@ -140,6 +140,8 @@ Sorting/filtering behavior in `getAllBooksOptimized()`:
 - prefixes sort order with a "new book" badge priority derived from `SITE_CONFIG.BOOK_BADGES.NEW_DAYS`
 - uses `SITE_CONFIG.DEFAULT_SORT` when no explicit sort is provided
 
+Book dialog templates: a published book opens in `BookDialogSwitch` (`src/components/books/book-dialog-switch.tsx`), which renders either the classic `BookDialogSimple` or `BookDialogEditorial` (preview-style). Both share `useBookDialog`. The choice is the global "Template dei racconti" setting in `/admin/pages`, stored in `site_settings` under `use_editorial_book_dialog` and exposed through `useBookDialogTemplate()`. Classes shared with the preview dialog live in `src/components/books/editorial-styles.ts`.
+
 Admin mutations to books require `requireAdmin()`. `POST /api/books` is wrapped with CSRF protection; `PUT` and `DELETE` on `/api/books/[id]` require admin but are not currently wrapped by `withCSRFProtection`.
 
 ### Reader

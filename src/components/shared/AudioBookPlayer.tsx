@@ -16,6 +16,8 @@ export interface AudioBookPlayerProps {
     isActive?: boolean;
     playerKey?: string; // Optional: for React keying if needed
     variant?: 'general' | 'kids';
+    /** Replaces the default container styling of the `general` variant. */
+    className?: string;
 }
 
 interface ResumeTarget {
@@ -24,7 +26,7 @@ interface ResumeTarget {
     initialTime: number;
 }
 
-const AudioBookPlayer = ({ book, autoPlay = false, isActive = true, variant = 'general' }: AudioBookPlayerProps) => {
+const AudioBookPlayer = ({ book, autoPlay = false, isActive = true, variant = 'general', className }: AudioBookPlayerProps) => {
     const [audiobook, setAudiobook] = useState<AudioBook | null>(null);
     const [audiobookBookId, setAudiobookBookId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -380,7 +382,7 @@ const AudioBookPlayer = ({ book, autoPlay = false, isActive = true, variant = 'g
 
     if (loading || authState.isLoading || !bookmarksInitialized) {
         return (
-            <div className="w-full text-center p-0 rounded-md mt-2 mb-0">
+            <div className={className ? 'w-full' : 'w-full text-center p-0 rounded-md mt-2 mb-0'}>
                 <Skeleton className="w-full rounded-md" style={{ minHeight: 120 }} />
             </div>
         );
@@ -388,7 +390,7 @@ const AudioBookPlayer = ({ book, autoPlay = false, isActive = true, variant = 'g
     if (!activeAudiobook || !activeAudiobook.media_id || !playerKey || !activeResumeTarget) return null;
 
     return (
-        <div className={variant === 'kids' ? 'w-full' : 'w-full text-center py-3 px-5 rounded-md mt-2 mb-0 mx-auto bg-muted/40'}>
+        <div className={variant === 'kids' ? 'w-full' : className ?? 'w-full text-center py-3 px-5 rounded-md mt-2 mb-0 mx-auto bg-muted/40'}>
             <HTML5Player
                 key={activeResumeTarget.key}
                 tracks={tracks}

@@ -8,6 +8,8 @@ import { getCurrentSessionUser } from '@/lib/auth-utils';
 import { APP_CONTENT_SECURITY_POLICY } from '@/lib/security/csp';
 import { getBookAccessSettings } from '@/lib/db/queries/book-access-settings';
 import { DEFAULT_BOOK_ACCESS_SETTINGS } from '@/config/book-access';
+import { getBookDialogTemplate } from '@/lib/db/queries/book-dialog-template';
+import { DEFAULT_BOOK_DIALOG_TEMPLATE } from '@/config/book-dialog-template';
 import '@/styles/globals.css';
 
 export { metadata };
@@ -26,9 +28,10 @@ export default async function RootLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const [initialUser, initialBookAccessSettings] = await Promise.all([
+    const [initialUser, initialBookAccessSettings, initialBookDialogTemplate] = await Promise.all([
         getCurrentSessionUser(),
         getBookAccessSettings().catch(() => DEFAULT_BOOK_ACCESS_SETTINGS),
+        getBookDialogTemplate().catch(() => DEFAULT_BOOK_DIALOG_TEMPLATE),
     ]);
 
     return (
@@ -48,6 +51,7 @@ export default async function RootLayout({
                 <Providers
                     initialUser={initialUser}
                     initialBookAccessSettings={initialBookAccessSettings}
+                    initialBookDialogTemplate={initialBookDialogTemplate}
                 >
                     <div className="relative min-h-screen flex flex-col">
                         {children}

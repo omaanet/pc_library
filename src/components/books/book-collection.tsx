@@ -5,7 +5,7 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useLibrary } from '@/context/library-context';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/components/ui/use-toast';
-import { BookDialogSimple } from './book-dialog';
+import { BookDialogSwitch } from './book-dialog-switch';
 import { AuthModal } from '@/components/auth/auth-modal';
 import { BookGridSkeleton } from '@/components/ui/loading-placeholder';
 import { getCoverImageUrl, IMAGE_CONFIG } from '@/lib/image-utils';
@@ -356,7 +356,7 @@ export function BookCollection({ displayPreviews, genre }: BookCollectionProps) 
             </div>
 
             {/* Book Dialog */}
-            <BookDialogSimple
+            <BookDialogSwitch
                 book={selectedBook}
                 open={!!selectedBook}
                 onOpenChange={(open) => !open && selectBook(null)}

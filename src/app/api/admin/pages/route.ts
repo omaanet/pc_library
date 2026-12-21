@@ -8,16 +8,22 @@ import {
     getBookAccessSettings,
     updateBookAccessSettings,
 } from '@/lib/db/queries/book-access-settings';
+import { isBookDialogTemplate } from '@/config/book-dialog-template';
+import {
+    getBookDialogTemplate,
+    updateBookDialogTemplate,
+} from '@/lib/db/queries/book-dialog-template';
 
 export async function GET() {
     try {
         await requireSuperAdmin();
-        const [pages, bookAccess] = await Promise.all([
+        const [pages, bookAccess, bookDialogTemplate] = await Promise.all([
             getManagedPages(),
             getBookAccessSettings(),
+            getBookDialogTemplate(),
         ]);
         return NextResponse.json(
-            { pages, bookAccess },
+            { pages, bookAccess, bookDialogTemplate },
             { headers: { 'Cache-Control': 'private, no-store' } }
         );
     } catch (error) {
@@ -30,12 +36,13 @@ export const PATCH = withCSRFProtection(async function PATCH(request: NextReques
         await requireSuperAdmin();
         const body = await request.json();
         const updates = validateManagedPageUpdates(body?.pages);
-        if (!updates || !isBookAccessSettings(body?.bookAccess)) {
+        if (!updates || !isBookAccessSettings(body?.bookAccess) || !isBookDialogTemplate(body?.bookDialogTemplate)) {
             throw new ApiError(HttpStatus.BAD_REQUEST, 'Configurazione pagine non valida');
         }
         const pages = await updateManagedPages(updates);
         const bookAccess = await updateBookAccessSettings(body.bookAccess);
-        return NextResponse.json({ pages, bookAccess });
+        const bookDialogTemplate = await updateBookDialogTemplate(body.bookDialogTemplate);
+        return NextResponse.json({ pages, bookAccess, bookDialogTemplate });
     } catch (error) {
         return handleApiError(error, 'Impossibile salvare le pagine', HttpStatus.INTERNAL_SERVER_ERROR);
     }

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState, useRef } from 'react';
-import { useAuth } from '@/context/auth-context';
-import { Headphones, X, BookOpen, Download, MailOpen, Loader2, Info, MessageSquare, Send } from 'lucide-react';
+import { Headphones, X, BookOpen, Download, MailOpen, Loader2, Info, MessageSquare } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -10,23 +9,19 @@ import {
     DialogTitle,
     DialogDescription,
     DialogClose,
-    DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { formatAudioLength, cn, isBookEffectivelyNew } from '@/lib/utils';
 import { getCoverImageUrl, IMAGE_CONFIG } from '@/lib/image-utils';
 import type { Book } from '@/types';
 import BookComments from './book-comments';
+import { BookAuthorMessageDialog } from './book-author-message-dialog';
 import { BookCoverLightbox } from './book-cover-lightbox';
 import { BookCoverPresentation } from './book-cover-presentation';
 import { BookExtract } from './book-extract';
 import AudioBookPlayer from '../shared/AudioBookPlayer';
 import { LinkButton } from '@/components/ui/LinkButton';
-import { useToast } from '@/components/ui/use-toast';
 import { useLibrary } from '@/context/library-context';
 import { saveLibraryReturnState } from '@/lib/library-return-state';
 import {
@@ -36,17 +31,7 @@ import {
 } from '@/lib/book-visibility';
 import { useBookAccess } from '@/context/book-access-context';
 import { useBookViewTracking } from '@/hooks/use-vercel-book-tracking';
-
-const IS_DEVELOPMENT = process.env.NODE_ENV === 'development';
-const DEFAULT_DEVELOPMENT_EMAIL = 'oscar@omaa.it';
-
-interface BookDialogProps {
-    book: Book | null;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    isAuthenticated?: boolean;
-    onLoginClick?: () => void;
-}
+import { useBookDialog, type BookDialogProps } from './use-book-dialog';
 
 // Audio badge to show on the book cover if the book has audio
 const renderAudioBadge = (book: Book | null, visible: boolean) => {
@@ -155,28 +140,8 @@ function BookExtractSection({
     );
 }
 
-function hasBookDialogMetadata(book: Book, hasVisibleReading: boolean, hasVisibleAudio: boolean): boolean {
-    const hasPageCount = hasVisibleReading
-        && typeof book.pagesCount === 'number'
-        && Number.isFinite(book.pagesCount)
-        && book.pagesCount > 0;
-    const hasAudioDuration = hasVisibleAudio
-        && typeof book.audioLength === 'number'
-        && Number.isFinite(book.audioLength)
-        && book.audioLength > 0;
-
-    return hasPageCount || hasAudioDuration;
-}
-
-function BookDialogMetadata({
-    book,
-    hasVisibleReading,
-    hasVisibleAudio,
-}: {
-    book: Book;
-    hasVisibleReading: boolean;
-    hasVisibleAudio: boolean;
-}) {
+/** Page count and audio duration to show for a book, limited to the formats currently visible. */
+export function getBookDialogMetadata(book: Book, hasVisibleReading: boolean, hasVisibleAudio: boolean) {
     const pagesCount = hasVisibleReading
         && typeof book.pagesCount === 'number'
         && Number.isFinite(book.pagesCount)
@@ -189,6 +154,26 @@ function BookDialogMetadata({
         && book.audioLength > 0
         ? book.audioLength
         : null;
+
+    return { pagesCount, audioLength };
+}
+
+function hasBookDialogMetadata(book: Book, hasVisibleReading: boolean, hasVisibleAudio: boolean): boolean {
+    const { pagesCount, audioLength } = getBookDialogMetadata(book, hasVisibleReading, hasVisibleAudio);
+
+    return pagesCount !== null || audioLength !== null;
+}
+
+function BookDialogMetadata({
+    book,
+    hasVisibleReading,
+    hasVisibleAudio,
+}: {
+    book: Book;
+    hasVisibleReading: boolean;
+    hasVisibleAudio: boolean;
+}) {
+    const { pagesCount, audioLength } = getBookDialogMetadata(book, hasVisibleReading, hasVisibleAudio);
 
     return (
         <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
@@ -208,7 +193,7 @@ function BookDialogMetadata({
     );
 }
 
-function getLoginLabel(mode: BookPresentationMode, includeComments = false): string {
+export function getLoginLabel(mode: BookPresentationMode, includeComments = false): string {
     const suffix = includeComments ? ' e commentare' : '';
 
     if (mode === 'reading-and-audio') {
@@ -220,226 +205,24 @@ function getLoginLabel(mode: BookPresentationMode, includeComments = false): str
     return `Accedi per leggere${suffix}`;
 }
 
-export function BookDialogSimple({
-    book,
-    open,
-    onOpenChange,
-    isAuthenticated = true,
-    onLoginClick,
-}: BookDialogProps) {
-    useBookViewTracking(book?.id, open);
-    const [isPdfRequesting, setIsPdfRequesting] = useState(false);
-    const [isAuthorMessageOpen, setIsAuthorMessageOpen] = useState(false);
-    const [authorMessage, setAuthorMessage] = useState('');
-    const [authorMessageRecipient, setAuthorMessageRecipient] = useState(DEFAULT_DEVELOPMENT_EMAIL);
-    const [isAuthorMessageSending, setIsAuthorMessageSending] = useState(false);
-    const [isCoverZoomOpen, setIsCoverZoomOpen] = useState(false);
-    const { toast } = useToast();
-    const { state: authState } = useAuth();
-    const { requireAuthenticationForBookAccess } = useBookAccess();
+export function BookDialogSimple(props: BookDialogProps) {
+    const { book, open, onLoginClick } = props;
     const {
-        state: { filters, sort, viewMode },
-    } = useLibrary();
-    const pendingActionRef = useRef<{
-        type: 'request-pdf';
-        bookId: string;
-    } | null>(null);
-    const isReaderNavigationRef = useRef(false);
-    const coverZoomTriggerRef = useRef<HTMLButtonElement>(null);
-    const presentationMode = book ? getBookPresentationMode(book) : 'unavailable';
-    const hasVisibleReading = presentationMode === 'reading-only' || presentationMode === 'reading-and-audio';
-    const hasVisibleAudio = presentationMode === 'audio-only' || presentationMode === 'reading-and-audio';
-    const canAccessBookFeatures = isAuthenticated || !requireAuthenticationForBookAccess;
+        presentationMode,
+        hasVisibleReading,
+        hasVisibleAudio,
+        canAccessBookFeatures,
+        isPdfRequesting,
+        requestPdf: handleRequestPdf,
+        authorMessage,
+        isCoverZoomOpen,
+        openCoverZoom,
+        handleCoverZoomOpenChange,
+        coverZoomTriggerRef,
+        handleReaderNavigation,
+        handleDialogOpenChange,
+    } = useBookDialog(props);
     const extractDisclosure = useBookExtractDisclosure(book, open, presentationMode);
-
-    const handleReaderNavigation = () => {
-        if (!book) return;
-
-        isReaderNavigationRef.current = true;
-        saveLibraryReturnState({
-            selectedBookId: book.id,
-            filters,
-            sort,
-            viewMode,
-        });
-    };
-
-    const handleCoverZoomOpenChange = (nextOpen: boolean) => {
-        setIsCoverZoomOpen(nextOpen);
-
-        if (!nextOpen) {
-            requestAnimationFrame(() => coverZoomTriggerRef.current?.focus());
-        }
-    };
-
-    // Effect to handle authentication state changes and retry pending actions
-    useEffect(() => {
-        // If user just logged in and there's a pending action
-        if (authState.isAuthenticated && pendingActionRef.current) {
-            const pendingAction = pendingActionRef.current;
-
-            // Clear the pending action immediately to prevent loops
-            pendingActionRef.current = null;
-
-            // Handle different action types
-            if (pendingAction.type === 'request-pdf' && book?.id === pendingAction.bookId) {
-                // Small delay to ensure auth is fully established
-                setTimeout(() => {
-                    toast({
-                        title: 'Autenticazione completata',
-                        description: 'Riproviamo a richiedere il PDF...',
-                        variant: 'default',
-                        className: 'bg-green-100 border-green-500 text-green-800'
-                    });
-
-                    // Retry the PDF request
-                    handleRequestPdf();
-                }, 500);
-            }
-        }
-    }, [authState.isAuthenticated, book]);
-
-    useEffect(() => {
-        setAuthorMessage('');
-        setIsAuthorMessageOpen(false);
-    }, [book?.id]);
-
-    // Function to handle PDF request
-    const handleRequestPdf = async () => {
-        if (!book) return;
-
-        if (!authState.isAuthenticated) {
-            pendingActionRef.current = {
-                type: 'request-pdf',
-                bookId: book.id,
-            };
-            onLoginClick?.();
-            toast({
-                title: 'Accesso richiesto',
-                description: 'Devi effettuare l\'accesso per richiedere un PDF',
-                variant: 'default',
-                className: 'bg-blue-100 border-blue-500 text-blue-800',
-            });
-            return;
-        }
-
-        setIsPdfRequesting(true);
-
-        try {
-            const response = await fetch(`/api/request-book/${book.id}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                // Handle 401 Unauthorized errors by showing the AuthModal
-                if (response.status === 401 && onLoginClick) {
-                    // Save the pending action to retry after login
-                    pendingActionRef.current = {
-                        type: 'request-pdf',
-                        bookId: book.id
-                    };
-
-                    // Show login modal
-                    onLoginClick();
-
-                    // Display a message that login is required
-                    toast({
-                        title: 'Accesso richiesto',
-                        description: 'Devi effettuare l\'accesso per richiedere un PDF',
-                        variant: 'default',
-                        className: 'bg-blue-100 border-blue-500 text-blue-800'
-                    });
-                } else {
-                    // Handle other errors
-                    throw new Error(data.error || 'Si è verificato un errore durante l\'invio della richiesta');
-                }
-            } else {
-                // Success response
-                toast({
-                    title: 'Richiesta inviata',
-                    description: 'La richiesta per il PDF è stata inviata con successo.',
-                    variant: 'default',
-                    className: 'bg-green-100 border-green-500 text-green-800'
-                });
-            }
-        } catch (error) {
-            console.error('Errore nella richiesta del PDF:', error);
-            toast({
-                title: 'Errore',
-                description: error instanceof Error ? error.message : 'Si è verificato un errore durante l\'invio della richiesta',
-                variant: 'destructive',
-                className: 'bg-orange-100 border-red-600 text-red-700'
-            });
-        } finally {
-            setIsPdfRequesting(false);
-        }
-    };
-
-    const handleOpenAuthorMessage = () => {
-        if (!book) return;
-        setIsAuthorMessageOpen(true);
-    };
-
-    const handleSendAuthorMessage = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (!book || !authorMessage.trim()) return;
-
-        setIsAuthorMessageSending(true);
-
-        try {
-            const csrfResponse = await fetch('/api/csrf-token', {
-                credentials: 'include',
-            });
-            if (!csrfResponse.ok) {
-                throw new Error('Impossibile preparare l\'invio. Riprova.');
-            }
-
-            const { token } = await csrfResponse.json() as { token: string };
-            const response = await fetch(`/api/books/${book.id}/author-message`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-csrf-token': token,
-                },
-                body: JSON.stringify({
-                    message: authorMessage.trim(),
-                    ...(IS_DEVELOPMENT && { destinationEmail: authorMessageRecipient.trim() }),
-                }),
-            });
-            const data = await response.json() as { error?: string };
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Si è verificato un errore durante l\'invio del messaggio.');
-            }
-
-            setAuthorMessage('');
-            setIsAuthorMessageOpen(false);
-            toast({
-                title: 'Messaggio inviato',
-                description: 'Il tuo messaggio è stato inviato all\'autore.',
-                variant: 'default',
-                className: 'bg-green-100 border-green-500 text-green-800',
-            });
-        } catch (error) {
-            console.error('Errore durante l\'invio del messaggio all\'autore:', error);
-            toast({
-                title: 'Errore',
-                description: error instanceof Error
-                    ? error.message
-                    : 'Si è verificato un errore durante l\'invio del messaggio.',
-                variant: 'destructive',
-                className: 'bg-orange-100 border-red-600 text-red-700',
-            });
-        } finally {
-            setIsAuthorMessageSending(false);
-        }
-    };
 
     if (!book) return null;
 
@@ -447,11 +230,7 @@ export function BookDialogSimple({
         <>
             <Dialog
                 open={open}
-                onOpenChange={(nextOpen) => {
-                    if (!nextOpen && isReaderNavigationRef.current) return;
-                    if (!nextOpen) setIsCoverZoomOpen(false);
-                    onOpenChange(nextOpen);
-                }}
+                onOpenChange={handleDialogOpenChange}
             >
                 <DialogContent className="p-2 sm:p-4 sm:pt-0 overflow-hidden !outline-none !focus:outline-none !focus-visible:outline-none !ring-0 !focus:ring-0 !focus-visible:ring-0 !ring-offset-0 !focus:ring-offset-0">
                 {/* Header with Title and Audio Length */}
@@ -479,11 +258,11 @@ export function BookDialogSimple({
                                     ref={coverZoomTriggerRef}
                                     type="button"
                                     className="cursor-zoom-in rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                                    onClick={() => setIsCoverZoomOpen(true)}
+                                    onClick={openCoverZoom}
                                     onKeyDown={(event) => {
                                         if (event.key === 'Enter' || event.key === ' ') {
                                             event.preventDefault();
-                                            setIsCoverZoomOpen(true);
+                                            openCoverZoom();
                                         }
                                     }}
                                     aria-label={`Ingrandisci la copertina di ${book.title}`}
@@ -547,7 +326,7 @@ export function BookDialogSimple({
                                         )}
                                         <Button
                                             type="button"
-                                            onClick={handleOpenAuthorMessage}
+                                            onClick={() => authorMessage.setOpen(true)}
                                             className={cn(
                                                 "h-9 w-auto justify-start gap-1.5 rounded-md border px-2 py-1 text-left sm:h-10 sm:gap-2 sm:px-3",
                                                 "transition-[background-color,border-color,color] duration-200",
@@ -586,77 +365,7 @@ export function BookDialogSimple({
                 </DialogContent>
             </Dialog>
 
-            <Dialog open={isAuthorMessageOpen} onOpenChange={(nextOpen) => {
-                if (!isAuthorMessageSending) setIsAuthorMessageOpen(nextOpen);
-            }}>
-                <DialogContent className="sm:max-w-lg">
-                    <form className="flex min-h-0 flex-col" onSubmit={handleSendAuthorMessage}>
-                        <DialogHeader className="px-6 pb-3 pt-6 sm:px-8 sm:pb-4 sm:pt-7">
-                            <DialogTitle>Scrivi all'autore</DialogTitle>
-                            <DialogDescription>
-                                Invia un messaggio riguardo a “{book.title}”.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="min-h-0 space-y-5 overflow-y-auto px-6 py-4 sm:px-8 sm:py-5">
-                            {IS_DEVELOPMENT && (
-                                <div className="space-y-2">
-                                    <Label htmlFor="author-message-recipient">
-                                        Email destinatario
-                                        <span className="ml-1 font-normal text-muted-foreground">(sviluppo)</span>
-                                    </Label>
-                                    <Input
-                                        id="author-message-recipient"
-                                        type="email"
-                                        value={authorMessageRecipient}
-                                        onChange={(event) => setAuthorMessageRecipient(event.target.value)}
-                                        required
-                                        disabled={isAuthorMessageSending}
-                                        autoComplete="off"
-                                        autoFocus
-                                    />
-                                </div>
-                            )}
-                            <div className="space-y-2">
-                                <Label htmlFor="author-message">Messaggio</Label>
-                                <Textarea
-                                    id="author-message"
-                                    value={authorMessage}
-                                    onChange={(event) => setAuthorMessage(event.target.value)}
-                                    placeholder="Scrivi qui il tuo messaggio..."
-                                    className="min-h-36 resize-y"
-                                    maxLength={5000}
-                                    required
-                                    autoFocus={!IS_DEVELOPMENT}
-                                    disabled={isAuthorMessageSending}
-                                />
-                            </div>
-                        </div>
-                        <DialogFooter className="shrink-0 gap-2 border-t bg-muted/20 px-6 py-4 sm:gap-0 sm:px-8 sm:py-5">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setIsAuthorMessageOpen(false)}
-                                disabled={isAuthorMessageSending}
-                                className="h-9 px-3 text-sm sm:h-10 sm:px-4"
-                            >
-                                Annulla
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={isAuthorMessageSending || !authorMessage.trim()}
-                                className="h-9 bg-violet-700 px-3 text-sm text-white hover:bg-violet-800 sm:h-10 sm:px-4"
-                            >
-                                {isAuthorMessageSending ? (
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                ) : (
-                                    <Send className="mr-2 h-4 w-4" />
-                                )}
-                                Invia
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <BookAuthorMessageDialog bookTitle={book.title} state={authorMessage} />
 
             <BookCoverLightbox
                 book={book}

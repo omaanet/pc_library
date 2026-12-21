@@ -15,7 +15,7 @@ import {
     UtensilsCrossed,
 } from 'lucide-react';
 import { AuthModal } from '@/components/auth/auth-modal';
-import { BookDialogSimple } from '@/components/books/book-dialog';
+import { BookDialogSwitch } from '@/components/books/book-dialog-switch';
 import { RootNav } from '@/components/layout/root-nav';
 import { SiteFooter } from '@/components/shared/site-footer';
 import { displayFontClass } from '@/config/fonts';
@@ -453,7 +453,7 @@ export function AboutPage() {
 
             <SiteFooter emphasizeNames />
 
-            <BookDialogSimple
+            <BookDialogSwitch
                 book={selectedLinkedBook}
                 open={isBookDialogOpen}
                 onOpenChange={setIsBookDialogOpen}

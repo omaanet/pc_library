@@ -10,6 +10,7 @@
     "start": "next start -p 3006",
     "lint": "eslint .",
     "test:previews": "tsx --test src/lib/book-preview.test.mjs",
+    "test:extract": "tsx --test src/lib/book-extract-html.test.mjs",
     "test:genres": "tsx --test src/lib/book-genres.test.mjs",
     "test:analytics": "tsx --test src/lib/vercel-analytics/*.test.ts src/lib/vercel-analytics/*.test.mjs",
     "check-env": "node scripts/check-env.js",

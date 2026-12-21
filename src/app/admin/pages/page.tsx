@@ -15,17 +15,26 @@ import { getAdminRoleMenuClass } from '@/lib/admin-role-menu';
 import { Switch } from '@/components/ui/switch';
 import type { BookAccessSettings } from '@/config/book-access';
 import { useBookAccess } from '@/context/book-access-context';
+import {
+    BOOK_DIALOG_TEMPLATE_OPTIONS,
+    DEFAULT_BOOK_DIALOG_TEMPLATE,
+    isBookDialogTemplate,
+    type BookDialogTemplate,
+} from '@/config/book-dialog-template';
+import { useBookDialogTemplate } from '@/context/book-dialog-template-context';
 
 type PagesConfigurationResponse = {
     pages: ManagedPageConfig[];
     bookAccess: BookAccessSettings;
+    bookDialogTemplate: BookDialogTemplate;
 };
 
 function serializeConfiguration(
     pages: ManagedPageConfig[],
-    requireAuthenticationForBookAccess: boolean
+    requireAuthenticationForBookAccess: boolean,
+    bookDialogTemplate: BookDialogTemplate
 ): string {
-    return JSON.stringify({ pages, requireAuthenticationForBookAccess });
+    return JSON.stringify({ pages, requireAuthenticationForBookAccess, bookDialogTemplate });
 }
 
 function normalizeOrders(pages: ManagedPageConfig[]): ManagedPageConfig[] {
@@ -57,6 +66,9 @@ export default function ManagePagesPage() {
     const [saving, setSaving] = useState(false);
     const [requireAuthenticationForBookAccess, setRequireAuthenticationForBookAccess] = useState(true);
     const { setRequireAuthenticationForBookAccess: updateGlobalBookAccess } = useBookAccess();
+    const [bookDialogTemplate, setBookDialogTemplate] = useState<BookDialogTemplate>(DEFAULT_BOOK_DIALOG_TEMPLATE);
+    const { setTemplate: updateGlobalBookDialogTemplate } = useBookDialogTemplate();
+    const selectedTemplateOption = BOOK_DIALOG_TEMPLATE_OPTIONS.find((option) => option.value === bookDialogTemplate);
 
     const loadPages = useCallback(async () => {
         setLoading(true);
@@ -67,9 +79,14 @@ export default function ManagePagesPage() {
             const next = sortManagedPages(data.pages);
             setPages(next);
             setRequireAuthenticationForBookAccess(data.bookAccess.requireAuthenticationForBookAccess);
+            const loadedTemplate = isBookDialogTemplate(data.bookDialogTemplate)
+                ? data.bookDialogTemplate
+                : DEFAULT_BOOK_DIALOG_TEMPLATE;
+            setBookDialogTemplate(loadedTemplate);
             setSavedSnapshot(serializeConfiguration(
                 next,
-                data.bookAccess.requireAuthenticationForBookAccess
+                data.bookAccess.requireAuthenticationForBookAccess,
+                loadedTemplate
             ));
         } catch (error) {
             toast({ title: 'Errore', description: error instanceof Error ? error.message : 'Caricamento non riuscito', variant: 'destructive' });
@@ -81,8 +98,8 @@ export default function ManagePagesPage() {
     useEffect(() => { void loadPages(); }, [loadPages]);
 
     const isDirty = useMemo(
-        () => serializeConfiguration(pages, requireAuthenticationForBookAccess) !== savedSnapshot,
-        [pages, requireAuthenticationForBookAccess, savedSnapshot]
+        () => serializeConfiguration(pages, requireAuthenticationForBookAccess, bookDialogTemplate) !== savedSnapshot,
+        [pages, requireAuthenticationForBookAccess, bookDialogTemplate, savedSnapshot]
     );
 
     const changeAccessLevel = (key: ManagedPageKey, accessLevel: AdminRole) => {
@@ -123,6 +140,7 @@ export default function ManagePagesPage() {
                 body: JSON.stringify({
                     pages: pages.map(({ key, accessLevel, displayOrder }) => ({ key, accessLevel, displayOrder })),
                     bookAccess: { requireAuthenticationForBookAccess },
+                    bookDialogTemplate,
                 }),
             });
             if (!response.ok) throw new Error(await readError(response, 'Salvataggio non riuscito'));
@@ -131,11 +149,17 @@ export default function ManagePagesPage() {
             setPages(next);
             setRequireAuthenticationForBookAccess(data.bookAccess.requireAuthenticationForBookAccess);
             updateGlobalBookAccess(data.bookAccess.requireAuthenticationForBookAccess);
+            const savedTemplate = isBookDialogTemplate(data.bookDialogTemplate)
+                ? data.bookDialogTemplate
+                : bookDialogTemplate;
+            setBookDialogTemplate(savedTemplate);
+            updateGlobalBookDialogTemplate(savedTemplate);
             setSavedSnapshot(serializeConfiguration(
                 next,
-                data.bookAccess.requireAuthenticationForBookAccess
+                data.bookAccess.requireAuthenticationForBookAccess,
+                savedTemplate
             ));
-            toast({ title: 'Configurazione aggiornata', description: 'Accessi, ordine del menu e accesso ai racconti sono stati salvati.' });
+            toast({ title: 'Configurazione aggiornata', description: 'Accessi, ordine del menu, accesso ai racconti e template sono stati salvati.' });
         } catch (error) {
             toast({ title: 'Errore', description: error instanceof Error ? error.message : 'Salvataggio non riuscito', variant: 'destructive' });
         } finally {
@@ -188,6 +212,46 @@ export default function ManagePagesPage() {
                                 onCheckedChange={setRequireAuthenticationForBookAccess}
                                 aria-label="Richiedi autenticazione per leggere e ascoltare"
                             />
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card className="mb-6">
+                <CardHeader>
+                    <CardTitle>Template dei racconti</CardTitle>
+                    <CardDescription>
+                        Aspetto della finestra che si apre quando un racconto viene cliccato nella biblioteca.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {loading ? (
+                        <div className="flex min-h-20 items-center justify-center gap-2 text-muted-foreground">
+                            <Loader2 className="h-5 w-5 animate-spin" />Caricamento…
+                        </div>
+                    ) : (
+                        <div className="space-y-2 rounded-lg border p-4">
+                            <label htmlFor="book-dialog-template" className="font-medium">
+                                Template della finestra del racconto
+                            </label>
+                            <Select
+                                value={bookDialogTemplate}
+                                onValueChange={(value) => {
+                                    if (isBookDialogTemplate(value)) setBookDialogTemplate(value);
+                                }}
+                            >
+                                <SelectTrigger id="book-dialog-template" aria-label="Template della finestra del racconto" className="w-full sm:w-64">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {BOOK_DIALOG_TEMPLATE_OPTIONS.map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {selectedTemplateOption && (
+                                <p className="text-sm text-muted-foreground">{selectedTemplateOption.description}</p>
+                            )}
                         </div>
                     )}
                 </CardContent>
