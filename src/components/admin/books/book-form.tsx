@@ -127,7 +127,7 @@ export function BookForm({ book, onSubmit, onCancel, isSubmitting: parentSubmitt
     return (
         <Form {...form}>
             <form
-                className="space-y-6"
+                className={cn("space-y-6", book?.id && "[&_:focus]:scroll-mb-32 sm:[&_:focus]:scroll-mb-20")}
                 onSubmit={form.handleSubmit(values => handleSubmit(values, { close: true }))}
                 noValidate
                 lang="it"
@@ -745,7 +745,10 @@ export function BookForm({ book, onSubmit, onCancel, isSubmitting: parentSubmitt
                     </div>
                 )}
                 {saveError && <p role="alert" className="text-destructive">Salvataggio non completato: {saveError}</p>}
-                <div className="flex flex-wrap justify-end gap-4">
+                <div className={cn(
+                    "flex flex-wrap justify-end gap-4",
+                    book?.id && "sticky bottom-0 z-20 -mx-6 border-t bg-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 max-sm:gap-2 max-sm:[&>button]:px-2 max-sm:[&>button]:text-xs"
+                )}>
                     <Button
                         type="button"
                         variant="outline"
