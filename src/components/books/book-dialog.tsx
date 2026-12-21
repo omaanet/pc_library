@@ -20,6 +20,7 @@ import { BookAuthorMessageDialog } from './book-author-message-dialog';
 import { BookCoverLightbox } from './book-cover-lightbox';
 import { BookCoverPresentation } from './book-cover-presentation';
 import { BookExtract } from './book-extract';
+import { BookExtractRegion } from './book-extract-region';
 import AudioBookPlayer from '../shared/AudioBookPlayer';
 import { LinkButton } from '@/components/ui/LinkButton';
 import { useLibrary } from '@/context/library-context';
@@ -77,12 +78,12 @@ function useBookExtractDisclosure(
     mode: BookPresentationMode
 ): BookExtractDisclosureState {
     const hasExtract = Boolean(book?.extract?.trim());
-    const [expanded, setExpanded] = useState(hasExtract);
+    const [expanded, setExpanded] = useState(true);
     const reactId = useId();
     const isCollapsible = mode === 'audio-only' || mode === 'reading-and-audio';
 
     useEffect(() => {
-        setExpanded(hasExtract);
+        setExpanded(true);
     }, [book?.id, open, hasExtract]);
 
     return {
@@ -206,7 +207,7 @@ export function getLoginLabel(mode: BookPresentationMode, includeComments = fals
 }
 
 export function BookDialogSimple(props: BookDialogProps) {
-    const { book, open, onLoginClick } = props;
+    const { book, open, onLoginClick, detail } = props;
     const {
         presentationMode,
         hasVisibleReading,
@@ -279,7 +280,8 @@ export function BookDialogSimple(props: BookDialogProps) {
                                 </button>
 
                                 <div
-                                    className="mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+                                    inert={!!detail}
+                                    className="mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 sm:gap-2 [&[inert]]:opacity-60"
                                     aria-label="Azioni disponibili per il racconto"
                                 >
                                         {canAccessBookFeatures && hasVisibleReading && (
@@ -346,11 +348,18 @@ export function BookDialogSimple(props: BookDialogProps) {
                         </div>
                     </div>
 
-                    <BookExtractSection book={book} disclosure={extractDisclosure} />
+                    {book.summary?.trim() && (
+                        <p className="mt-3 px-3 text-sm text-muted-foreground">{book.summary}</p>
+                    )}
+                    <BookExtractRegion detail={detail}>
+                        <BookExtractSection book={book} disclosure={extractDisclosure} />
+                    </BookExtractRegion>
 
                     <div className="flex w-full flex-col items-stretch pt-2">
                         {canAccessBookFeatures && hasVisibleAudio ? (
-                            <AudioBookPlayer book={book} isActive={open} />
+                            detail ? (
+                                <div aria-hidden="true" className="mt-2 h-[120px] rounded-md bg-muted/40" />
+                            ) : <AudioBookPlayer book={book} isActive={open} />
                         ) : !canAccessBookFeatures && presentationMode !== 'unavailable' ? (
                             <Button
                                 onClick={onLoginClick}

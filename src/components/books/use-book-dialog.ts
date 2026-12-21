@@ -15,6 +15,7 @@ const DEFAULT_DEVELOPMENT_EMAIL = 'oscar@omaa.it';
 
 export interface BookDialogProps {
     book: Book | null;
+    detail?: 'loading' | { retry: () => void };
     open: boolean;
     onOpenChange: (open: boolean) => void;
     isAuthenticated?: boolean;
@@ -57,12 +58,13 @@ export interface BookDialogController {
  */
 export function useBookDialog({
     book,
+    detail,
     open,
     onOpenChange,
     isAuthenticated = true,
     onLoginClick,
 }: BookDialogProps): BookDialogController {
-    useBookViewTracking(book?.id, open);
+    useBookViewTracking(book?.id, open && !detail);
     const [isPdfRequesting, setIsPdfRequesting] = useState(false);
     const [isAuthorMessageOpen, setIsAuthorMessageOpen] = useState(false);
     const [authorMessage, setAuthorMessage] = useState('');

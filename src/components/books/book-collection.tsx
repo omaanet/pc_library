@@ -5,7 +5,6 @@ import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { useLibrary } from '@/context/library-context';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/components/ui/use-toast';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { BookDialogSwitch } from './book-dialog-switch';
 import { AuthModal } from '@/components/auth/auth-modal';
 import { BookGridSkeleton } from '@/components/ui/loading-placeholder';
@@ -80,11 +79,13 @@ export function BookCollection({ displayPreviews, genre }: BookCollectionProps) 
     const searchInputRef = useRef<HTMLInputElement>(null);
     const returnControlsRestoredRef = useRef(false);
     const selectedBookFetchStartedRef = useRef(false);
-    const [openingId, setOpeningId] = useState<Book['id'] | null>(null);
+    const [pending, setPending] = useState<{ book: Book; status: 'loading' | 'error' }>();
+    const openingId = pending?.status === 'loading' ? pending.book.id : undefined;
 
     // The grid can outlive an edit. Take a fresh snapshot only when opening a book.
     const openBook = useCallback((book: Book | null) => {
-        setOpeningId(book?.id ?? null);
+        // Keep the unverified snapshot local so it cannot survive navigation.
+        setPending(book ? { book: { ...book, extract: undefined }, status: 'loading' } : undefined);
         if (!book) selectBook(null);
     }, [selectBook]);
 
@@ -98,25 +99,28 @@ export function BookCollection({ displayPreviews, genre }: BookCollectionProps) 
                 const response = await fetch(`/api/books/${encodeURIComponent(id)}`, { cache: 'no-store', signal });
                 if (!response.ok) {
                     if (response.status === 404) {
-                        if (!signal.aborted) toast({ title: 'Libro non disponibile', variant: 'destructive' });
+                        if (signal.aborted) return;
+                        openBook(null);
+                        dispatch({ type: 'INVALIDATE_BOOKS_CACHE' });
+                        toast({ title: 'Libro non disponibile', variant: 'destructive' });
                         return;
                     }
                     throw new Error(`HTTP ${response.status}`);
                 }
                 const book: Book = await response.json();
-                if (!signal.aborted) selectBook(book);
+                if (signal.aborted) return;
+                selectBook(book);
+                setPending(undefined);
             } catch {
                 if (!signal.aborted) {
-                    toast({ title: 'Impossibile caricare il libro. Riprova.', variant: 'destructive' });
+                    setPending(current => current && { ...current, status: 'error' });
                 }
-            } finally {
-                if (!signal.aborted) setOpeningId(null);
             }
         }
 
         void loadBook(openingId);
         return () => controller.abort();
-    }, [openingId, selectBook, toast]);
+    }, [openingId, selectBook, openBook, dispatch, toast]);
 
     // Stabilize onError callback to prevent useBookData from re-creating fetchBooks
     const onError = useCallback((message: string) => {
@@ -394,17 +398,11 @@ export function BookCollection({ displayPreviews, genre }: BookCollectionProps) 
             </div>
 
             {/* Book Dialog */}
-            {openingId && (
-                <Dialog open onOpenChange={(open) => !open && setOpeningId(null)}>
-                    <DialogContent className="max-w-sm p-5" aria-describedby={undefined}>
-                        <DialogTitle role="status" className="text-base">Caricamento del libro…</DialogTitle>
-                    </DialogContent>
-                </Dialog>
-            )}
             <BookDialogSwitch
-                book={selectedBook}
-                open={!!selectedBook}
-                onOpenChange={(open) => !open && selectBook(null)}
+                book={pending?.book ?? selectedBook}
+                detail={pending?.status === 'error' ? { retry: () => openBook(pending.book) } : pending?.status}
+                open={!!pending || !!selectedBook}
+                onOpenChange={(open) => !open && openBook(null)}
                 isAuthenticated={isAuthenticated}
                 onLoginClick={() => {
                     setIsAuthModalOpen(true);

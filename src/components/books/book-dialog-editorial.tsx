@@ -12,6 +12,7 @@ import { cn, formatAudioLength, isBookEffectivelyNew } from '@/lib/utils';
 import { BookAuthorMessageDialog } from './book-author-message-dialog';
 import { BookCoverLightbox } from './book-cover-lightbox';
 import { BookCoverPresentation } from './book-cover-presentation';
+import { BookExtractRegion } from './book-extract-region';
 import { getBookDialogMetadata, getLoginLabel } from './book-dialog';
 import {
     BOOK_EXTRACT_CLASSES,
@@ -35,7 +36,7 @@ const ACTION_SECONDARY = cn(ACTION_BASE, 'border border-border bg-background tex
  * serif reading column. Same features and access rules as `BookDialogSimple`.
  */
 export function BookDialogEditorial(props: BookDialogProps) {
-    const { book, open, onLoginClick } = props;
+    const { book, open, onLoginClick, detail } = props;
     const {
         presentationMode,
         hasVisibleReading,
@@ -116,7 +117,7 @@ export function BookDialogEditorial(props: BookDialogProps) {
                             className={cn(
                                 'flex flex-col items-center gap-5 bg-muted/40 px-4 py-6 dark:bg-muted/20',
                                 'sm:flex-row sm:justify-center sm:gap-8 sm:px-6',
-                                hasExtract && 'border-b border-border/70 dark:border-white/10'
+                                (hasExtract || detail || book.summary?.trim()) && 'border-b border-border/70 dark:border-white/10'
                             )}
                         >
                             <button
@@ -147,16 +148,21 @@ export function BookDialogEditorial(props: BookDialogProps) {
                                 {hasPlayer && (
                                     <div className="space-y-2">
                                         <p className={EDITORIAL_KICKER_CLASSES}>Ascolta il racconto</p>
-                                        <AudioBookPlayer
-                                            book={book}
-                                            isActive={open}
-                                            className="w-full rounded-md border border-border/70 bg-background px-4 py-3 text-center dark:border-white/10"
-                                        />
+                                        {detail ? (
+                                            <div aria-hidden="true" className="h-[120px] rounded-md bg-background" />
+                                        ) : (
+                                            <AudioBookPlayer
+                                                book={book}
+                                                isActive={open}
+                                                className="w-full rounded-md border border-border/70 bg-background px-4 py-3 text-center dark:border-white/10"
+                                            />
+                                        )}
                                     </div>
                                 )}
 
                                 <div
-                                    className="flex flex-wrap gap-2"
+                                    inert={!!detail}
+                                    className="flex flex-wrap gap-2 [&[inert]]:opacity-60"
                                     role="group"
                                     aria-label="Azioni disponibili per il racconto"
                                 >
@@ -207,23 +213,28 @@ export function BookDialogEditorial(props: BookDialogProps) {
                             </div>
                         </div>
 
-                        {hasExtract && (
-                            <section aria-label="Estratto" className="px-4 pt-7 sm:px-6 sm:pt-9">
-                                {extract.dateline && (
-                                    <p
-                                        className={cn(
-                                            EDITORIAL_KICKER_CLASSES,
-                                            'mx-auto mb-8 max-w-[66ch] border-b border-border/70 pb-6 text-center leading-relaxed dark:border-white/10'
-                                        )}
-                                        dangerouslySetInnerHTML={{ __html: extract.dateline }}
-                                    />
-                                )}
-                                <div
-                                    className={BOOK_EXTRACT_CLASSES}
-                                    dangerouslySetInnerHTML={{ __html: extract.bodyHtml }}
-                                />
-                            </section>
+                        {book.summary?.trim() && (
+                            <p className="mx-auto max-w-[66ch] px-4 py-4 text-sm text-muted-foreground">{book.summary}</p>
                         )}
+                        <BookExtractRegion detail={detail}>
+                            {hasExtract && (
+                                <section aria-label="Estratto" className="px-4 pt-7 sm:px-6 sm:pt-9">
+                                    {extract.dateline && (
+                                        <p
+                                            className={cn(
+                                                EDITORIAL_KICKER_CLASSES,
+                                                'mx-auto mb-8 max-w-[66ch] border-b border-border/70 pb-6 text-center leading-relaxed dark:border-white/10'
+                                            )}
+                                            dangerouslySetInnerHTML={{ __html: extract.dateline }}
+                                        />
+                                    )}
+                                    <div
+                                        className={BOOK_EXTRACT_CLASSES}
+                                        dangerouslySetInnerHTML={{ __html: extract.bodyHtml }}
+                                    />
+                                </section>
+                            )}
+                        </BookExtractRegion>
                     </div>
 
                     {hasExtract && <div aria-hidden="true" className={EDITORIAL_SCROLL_FADE_CLASSES} />}
