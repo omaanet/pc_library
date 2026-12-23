@@ -25,20 +25,25 @@ import { useBookDialogTemplate } from '@/context/book-dialog-template-context';
 import { DEFAULT_KIDS_LIBRARY_ENABLED } from '@/config/kids';
 import { useKidsLibrary } from '@/context/kids-library-context';
 
+import { Textarea } from '@/components/ui/textarea';
+import { DEFAULT_LIBRARY_MAINTENANCE, DEFAULT_MAINTENANCE_MESSAGE, type LibraryMaintenance } from '@/config/library-maintenance';
+
 type PagesConfigurationResponse = {
     pages: ManagedPageConfig[];
     bookAccess: BookAccessSettings;
     bookDialogTemplate: BookDialogTemplate;
     kidsLibraryEnabled?: boolean;
+    libraryMaintenance: LibraryMaintenance;
 };
 
 function serializeConfiguration(
     pages: ManagedPageConfig[],
     requireAuthenticationForBookAccess: boolean,
     bookDialogTemplate: BookDialogTemplate,
-    kidsLibraryEnabled: boolean
+    kidsLibraryEnabled: boolean,
+    libraryMaintenance: LibraryMaintenance
 ): string {
-    return JSON.stringify({ pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled });
+    return JSON.stringify({ pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance });
 }
 
 function normalizeOrders(pages: ManagedPageConfig[]): ManagedPageConfig[] {
@@ -72,6 +77,7 @@ export default function ManagePagesPage() {
     const { setRequireAuthenticationForBookAccess: updateGlobalBookAccess } = useBookAccess();
     const [bookDialogTemplate, setBookDialogTemplate] = useState<BookDialogTemplate>(DEFAULT_BOOK_DIALOG_TEMPLATE);
     const { setTemplate: updateGlobalBookDialogTemplate } = useBookDialogTemplate();
+    const [libraryMaintenance, setLibraryMaintenance] = useState(DEFAULT_LIBRARY_MAINTENANCE);
     const [kidsLibraryEnabled, setKidsLibraryEnabled] = useState(DEFAULT_KIDS_LIBRARY_ENABLED);
     const { setEnabled: updateGlobalKidsLibraryEnabled } = useKidsLibrary();
     const selectedTemplateOption = BOOK_DIALOG_TEMPLATE_OPTIONS.find((option) => option.value === bookDialogTemplate);
@@ -91,11 +97,13 @@ export default function ManagePagesPage() {
             setBookDialogTemplate(loadedTemplate);
             const loadedKidsLibraryEnabled = data.kidsLibraryEnabled ?? DEFAULT_KIDS_LIBRARY_ENABLED;
             setKidsLibraryEnabled(loadedKidsLibraryEnabled);
+            setLibraryMaintenance(data.libraryMaintenance);
             setSavedSnapshot(serializeConfiguration(
                 next,
                 data.bookAccess.requireAuthenticationForBookAccess,
                 loadedTemplate,
-                loadedKidsLibraryEnabled
+                loadedKidsLibraryEnabled,
+                data.libraryMaintenance
             ));
         } catch (error) {
             toast({ title: 'Errore', description: error instanceof Error ? error.message : 'Caricamento non riuscito', variant: 'destructive' });
@@ -107,8 +115,8 @@ export default function ManagePagesPage() {
     useEffect(() => { void loadPages(); }, [loadPages]);
 
     const isDirty = useMemo(
-        () => serializeConfiguration(pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled) !== savedSnapshot,
-        [pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled, savedSnapshot]
+        () => serializeConfiguration(pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance) !== savedSnapshot,
+        [pages, requireAuthenticationForBookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance, savedSnapshot]
     );
 
     const changeAccessLevel = (key: ManagedPageKey, accessLevel: AdminRole) => {
@@ -151,6 +159,7 @@ export default function ManagePagesPage() {
                     bookAccess: { requireAuthenticationForBookAccess },
                     bookDialogTemplate,
                     kidsLibraryEnabled,
+                    libraryMaintenance,
                 }),
             });
             if (!response.ok) throw new Error(await readError(response, 'Salvataggio non riuscito'));
@@ -167,13 +176,15 @@ export default function ManagePagesPage() {
             const savedKidsLibraryEnabled = data.kidsLibraryEnabled ?? kidsLibraryEnabled;
             setKidsLibraryEnabled(savedKidsLibraryEnabled);
             updateGlobalKidsLibraryEnabled(savedKidsLibraryEnabled);
+            setLibraryMaintenance(data.libraryMaintenance);
             setSavedSnapshot(serializeConfiguration(
                 next,
                 data.bookAccess.requireAuthenticationForBookAccess,
                 savedTemplate,
-                savedKidsLibraryEnabled
+                savedKidsLibraryEnabled,
+                data.libraryMaintenance
             ));
-            toast({ title: 'Configurazione aggiornata', description: 'Accessi, ordine del menu, accesso ai racconti, template e libreria per bambini sono stati salvati.' });
+            toast({ title: 'Configurazione aggiornata', description: 'Le impostazioni delle pagine e delle biblioteche sono state salvate.' });
         } catch (error) {
             toast({ title: 'Errore', description: error instanceof Error ? error.message : 'Salvataggio non riuscito', variant: 'destructive' });
         } finally {
@@ -306,6 +317,38 @@ export default function ManagePagesPage() {
                     </CardContent>
                 </Card>
             </div>
+
+            <Card className="mb-6">
+                <CardHeader>
+                    <CardTitle>Manutenzione della biblioteca</CardTitle>
+                    <CardDescription>
+                        In Home l’avviso sostituisce la biblioteca, la ricerca e le anteprime.
+                        La libreria per bambini resta visibile se abilitata.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                        <label htmlFor="library-maintenance" className="font-medium">Metti la biblioteca in manutenzione</label>
+                        <Switch
+                            id="library-maintenance"
+                            disabled={loading || saving}
+                            checked={libraryMaintenance.enabled}
+                            onCheckedChange={(enabled) => setLibraryMaintenance(current => ({ ...current, enabled }))}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label htmlFor="maintenance-message" className="text-sm font-medium">Messaggio in Home</label>
+                        <Textarea
+                            id="maintenance-message"
+                            disabled={loading || saving}
+                            placeholder={DEFAULT_MAINTENANCE_MESSAGE}
+                            value={libraryMaintenance.message}
+                            onChange={(event) => setLibraryMaintenance({ ...libraryMaintenance, message: event.target.value })}
+                        />
+                        <p className="text-sm text-muted-foreground">Lascia il campo vuoto per usare il messaggio predefinito.</p>
+                    </div>
+                </CardContent>
+            </Card>
 
             <Card>
                 <CardHeader>

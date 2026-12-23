@@ -1,3 +1,5 @@
+import { isLibraryMaintenance } from '@/config/library-maintenance';
+import { getLibraryMaintenance, updateLibraryMaintenance } from '@/lib/db/queries/library-maintenance';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSuperAdmin } from '@/lib/admin-auth';
 import { getManagedPages, updateManagedPages, validateManagedPageUpdates } from '@/lib/db/queries/managed-pages';
@@ -21,14 +23,15 @@ import {
 export async function GET() {
     try {
         await requireSuperAdmin();
-        const [pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled] = await Promise.all([
+        const [pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance] = await Promise.all([
             getManagedPages(),
             getBookAccessSettings(),
             getBookDialogTemplate(),
             getKidsLibraryEnabled(),
+            getLibraryMaintenance(),
         ]);
         return NextResponse.json(
-            { pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled },
+            { pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance },
             { headers: { 'Cache-Control': 'private, no-store' } }
         );
     } catch (error) {
@@ -45,15 +48,17 @@ export const PATCH = withCSRFProtection(async function PATCH(request: NextReques
             !updates
             || !isBookAccessSettings(body?.bookAccess)
             || !isBookDialogTemplate(body?.bookDialogTemplate)
+            || !isLibraryMaintenance(body?.libraryMaintenance)
             || typeof body?.kidsLibraryEnabled !== 'boolean'
         ) {
             throw new ApiError(HttpStatus.BAD_REQUEST, 'Configurazione pagine non valida');
         }
+        const libraryMaintenance = await updateLibraryMaintenance(body.libraryMaintenance);
         const pages = await updateManagedPages(updates);
         const bookAccess = await updateBookAccessSettings(body.bookAccess);
         const bookDialogTemplate = await updateBookDialogTemplate(body.bookDialogTemplate);
         const kidsLibraryEnabled = await updateKidsLibraryEnabled(body.kidsLibraryEnabled);
-        return NextResponse.json({ pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled });
+        return NextResponse.json({ pages, bookAccess, bookDialogTemplate, kidsLibraryEnabled, libraryMaintenance });
     } catch (error) {
         return handleApiError(error, 'Impossibile salvare le pagine', HttpStatus.INTERNAL_SERVER_ERROR);
     }
