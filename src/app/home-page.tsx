@@ -1,6 +1,6 @@
 'use client';
 
-import { KidsPortal } from '@/components/kids/kids-portal';
+import { StorySuitcase } from '@/components/kids/story-suitcase';
 import { useKidsLibrary } from '@/context/kids-library-context';
 import { useState } from 'react';
 import { BookOpen } from 'lucide-react';
@@ -81,11 +81,7 @@ export default function HomePage({ maintenanceMessage }: { maintenanceMessage: s
 
                 {maintenanceMessage !== null ? (
                     <section id="collection" className="mx-auto max-w-2xl space-y-8 py-12 sm:py-16">
-                        {kidsLibraryEnabled && (
-                            <div className="mx-auto max-w-sm">
-                                <KidsPortal />
-                            </div>
-                        )}
+                        {kidsLibraryEnabled && <StorySuitcase />}
                         <aside
                             aria-labelledby="library-title"
                             className="px-5 py-7 text-center sm:px-10 sm:py-9"

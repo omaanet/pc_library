@@ -1,0 +1,170 @@
+.world {
+    display: block;
+    text-decoration: none;
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: auto;
+    border-radius: 1.5rem;
+    box-shadow: 0 12px 30px #4c2b101f;
+    color: #0a2843;
+    background: #fff3cf;
+    font-family: var(--font-kids), sans-serif;
+}
+
+.scene {
+    position: relative;
+    aspect-ratio: 1671 / 941;
+    background: url('/bambini/valigia.webp') center / cover no-repeat;
+}
+
+.intro {
+    position: absolute;
+    z-index: 1;
+    top: 7%;
+    left: 3.8%;
+    width: 33%;
+    font-size: 2.38cqw;
+    font-weight: 500;
+    line-height: 1.17;
+}
+
+.label {
+    color: #055452;
+    font: bold 1.84cqw Georgia, serif;
+    letter-spacing: .09em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.intro h2 {
+    margin: 1.4cqw 0 2.6cqw;
+    font: bold 4.55cqw/1 Georgia, serif;
+    white-space: nowrap;
+    letter-spacing: -.055em;
+}
+
+.intro em {
+    display: block;
+    position: relative;
+    color: #b13112;
+    font-size: 1.26em;
+}
+
+.intro em::before {
+    content: '';
+    position: absolute;
+    width: 52%;
+    left: 9%;
+    top: 103%;
+    height: 19%;
+    border-top: .055em solid #df9010;
+    border-radius: 50%;
+    transform: rotate(-3deg);
+}
+
+.intro em::after {
+    content: '✦';
+    color: #df9010;
+    font-size: .56em;
+    margin-left: .14em;
+    vertical-align: middle;
+}
+
+.enter {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    padding: .62em .8em;
+    margin-top: 1.8cqw;
+    background: #005753;
+    color: #fff8df;
+    font-size: 1.04em;
+    font-weight: 600;
+    border-radius: 2em;
+    box-shadow: 0 .14em #003d3d, 0 .24em .5em #66390b38;
+}
+
+.enter svg { width: 1.1em; height: 1.1em; }
+.world:is(:hover, :focus-visible) .enter { background: #087069; }
+.world:focus-visible {
+    outline: 3px solid white;
+    box-shadow: 0 0 0 7px #113956;
+}
+
+.balloon {
+    position: absolute;
+    width: 8%;
+    left: 69%;
+    top: 23%;
+    filter: drop-shadow(2px 3px 2px #47170044);
+}
+
+.landscape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.flock, .water, .glints path { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .balloon { animation: floatUp 7s ease-in-out infinite alternate; }
+    .flock { animation: glide 17s linear infinite; }
+    .flock path {
+        transform-box: fill-box;
+        transform-origin: center bottom;
+        animation: flap 1.2s ease-in-out infinite alternate;
+    }
+    .flock path:nth-child(2) { animation-delay: -.6s; }
+    .water {
+        stroke-dasharray: 9 22;
+        animation: ripple 1.8s linear infinite;
+    }
+    .glints path { animation: shine 6s ease-in-out infinite; }
+    .glints path:nth-child(2) { animation-delay: -5s; }
+    .glints path:nth-child(3) { animation-delay: -4s; }
+    .glints path:nth-child(4) { animation-delay: -3s; }
+    .glints path:nth-child(5) { animation-delay: -2s; }
+    .glints path:nth-child(6) { animation-delay: -1s; }
+}
+
+@keyframes floatUp {
+    from { transform: rotate(4deg); }
+    to { transform: translate(-39%, -77%) rotate(-7deg); }
+}
+
+@keyframes glide {
+    0% { transform: translate(1020px, 131px); }
+    12%, 66% { opacity: .8; }
+    40% { transform: translate(1280px, 61px); }
+    80%, 100% { transform: translate(1580px, 114px); opacity: 0; }
+}
+
+@keyframes flap { to { transform: scaleY(-.45); } }
+@keyframes ripple {
+    0%, 100% { opacity: 0; }
+    45% { opacity: .85; }
+    to { stroke-dashoffset: -31; }
+}
+@keyframes shine { 10% { opacity: 1; } 22% { opacity: 0; } }
+
+@container (max-width: 579px) {
+    .intro {
+        position: relative;
+        inset: auto;
+        width: min(94%, 490px);
+        margin: auto;
+        padding: 1.4rem 0 1.1rem;
+        text-align: center;
+        font-size: clamp(17px, 4.8cqw, 22px);
+        text-wrap: balance;
+    }
+    .label { font-size: .78em; }
+    .intro h2 { font-size: min(10cqw, 54px); margin: .25em 0 .5em; }
+    .intro em::before { left: 21%; }
+    .enter { margin-top: .85em; }
+    .scene { width: 150%; margin-left: -50%; }
+}
