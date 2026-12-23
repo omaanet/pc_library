@@ -110,6 +110,10 @@
 
 .flock, .water, .glints path { opacity: 0; }
 
+@media (prefers-reduced-motion: reduce) {
+    canvas.landscape { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .balloon { animation: floatUp 7s ease-in-out infinite alternate; }
     .flock { animation: glide 17s linear infinite; }

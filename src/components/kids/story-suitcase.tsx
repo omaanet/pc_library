@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { kidsFont } from '@/config/fonts';
 import { KIDS_ROUTES } from '@/config/kids';
+import { LivingLandscape } from './living-landscape';
 import styles from './story-suitcase.module.css';
 
 function Scenery() {
     return (
         <div className={styles.scene} aria-hidden="true">
+            <LivingLandscape />
             <svg className={styles.balloon} viewBox="0 0 100 130" fill="#ffca55" stroke="#763215" strokeWidth="1.6">
                 <path d="M37 92l5 22h16l5-22M50 95v20" fill="none" />
                 <path d="M38 109h24l-3 15H41z" fill="#b56124" />
